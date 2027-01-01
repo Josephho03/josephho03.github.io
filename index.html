@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!--
+  You read the source. Good instinct.
+  FLAG{view_source_first}
+  Open the terminal on the page (press /) and type: submit FLAG{view_source_first}
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ho Feng Sheng</title>
+<meta name="claude:search" content="Personal portfolio website of Ho Feng Sheng (Joseph), a cybersecurity student at APU in Kuala Lumpur, open to work in Singapore, Johor Bahru and Kuala Lumpur. Dark terminal look in amber. Visitors scan a fingerprint, try a rebuilt deepfake scanner, do tasks from two internships, fly around a globe, match skills to evidence, read transcripts and play a piano. Also known as an online resume or CV site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ho Feng Sheng, cybersecurity student at APU, Kuala Lumpur. Web application security testing, AI security and full-stack projects. Open to work in Singapore, Johor Bahru and Kuala Lumpur.">
+<meta property="og:title" content="Ho Feng Sheng, cybersecurity student">
+<meta property="og:description" content="I find the flaw, prove it, and check that the fix holds. Open to work in Singapore, Johor Bahru and Kuala Lumpur.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://josephho03.github.io/">
+<meta property="og:image" content="https://josephho03.github.io/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://josephho03.github.io/">
+<meta name="theme-color" content="#080b0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23080b0d'/%3E%3Cpath d='M7 9l8 7-8 7M17 24h9' fill='none' stroke='%23ffb02e' stroke-width='3.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+document.documentElement.classList.add('js');
+/* if the main script never runs, show everything instead of waiting for it */
+setTimeout(() => window.siteReady || document.documentElement.classList.remove('js'), 5000);
+/* fonts load on the side, so a slow font server never holds up the page */
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..700&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap'; document.head.append(l); }
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..700&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap"></noscript>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="aim" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+
+<header id="nav">
+  <a class="me" href="#top">Ho Feng Sheng</a>
+  <nav id="links" aria-label="Main">
+    <a href="#work">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#lab">Try my job</a>
+    <a href="#skills">Skills</a>
+    <a href="#results">Results</a>
+    <a href="#contact">Contact</a>
+    <a class="cv" href="assets/Ho_Feng_Sheng_Resume.pdf" target="_blank" rel="noopener" data-doc="resume">Resume</a>
+  </nav>
+  <button id="termbtn" aria-label="Terminal" aria-haspopup="dialog" aria-controls="term"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5l5 5-5 5M10 16h7"/></svg><b>Terminal</b><span id="flagn" aria-label="flags found">0/7</span></button>
+  <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+  <i id="bar"></i>
+</header>
+
+<main>
+<!-- hero -->
+<section id="top" class="hero" data-shape="print">
+  <div class="herotext">
+    <h1 id="name" aria-label="Ho Feng Sheng"><span class="w">Ho</span> <span class="w">Feng</span> <span class="w">Sheng</span></h1>
+    <p class="role">I find the flaw, prove it, and check that the fix holds.</p>
+    <p class="where">Cybersecurity student at Asia Pacific University (APU), Kuala Lumpur. You can call me Joseph.</p>
+    <p class="btns"><a class="btn solid" href="#work">See what I built</a><button class="btn" data-quick>Read the 30-second version</button></p>
+  </div>
+  <div class="reader">
+    <div class="stage" id="stage0" role="img" aria-label="A fingerprint made of thousands of glowing points"></div>
+    <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+    <p id="scanlog" aria-live="polite"></p>
+    <button id="scan">Scan the fingerprint</button>
+  </div>
+</section>
+
+<!-- profile -->
+<section id="profile">
+  <div class="wrap prof">
+    <div>
+      <h2>I learned to build software before I learned to break it</h2>
+      <p class="lead rv">First a software engineering diploma, then a degree in cyber security. So when I find a flaw I can follow it into the code, explain it to whoever has to fix it, and test the fix myself.</p>
+      <div class="enfj rv">
+        <h3>I'm also an ENFJ, so don't expect me to hide behind a screen</h3>
+        <div class="four" id="four" role="group" aria-label="What each letter means for me"></div>
+        <p id="fourtext" aria-live="polite"></p>
+      </div>
+      <dl class="facts rv">
+        <div><dt>I want to work in</dt><dd>Application security, security testing or security operations</dd></div>
+        <div><dt>I speak</dt><dd>English, Mandarin, Malay and Cantonese</dd></div>
+      </dl>
+    </div>
+    <figure class="shot rv" id="chapter"><button class="dev" id="dev" aria-pressed="false" aria-label="Turn the whole photo to colour"><img src="assets/soc.webp" width="882" height="1310" alt="Ho Feng Sheng in a graduation gown and sunglasses, leaning back in a chair in a dark room with cyber attack maps on the walls"><img class="col" src="assets/soc-color.webp" width="882" height="1310" alt=""></button></figure>
+  </div>
+</section>
+
+<!-- work -->
+<section id="work" class="workhead">
+  <div class="wrap">
+    <h2>Three projects you can open right now</h2>
+    <p class="sub rv">Each one is live, and the code is on GitHub.</p>
+  </div>
+</section>
+
+<div id="stack">
+<article class="proj aegis" id="aegisai">
+  <div class="wrap pgrid">
+    <div class="ptext">
+      <h3>AegisAI</h3>
+      <p class="what">AI that helps investigate a cyber attack, kept on a leash so attackers can't turn it against you.</p>
+      <p>It spots an incident, explains it with evidence and suggests a repair. The AI never gets the final say: plain code checks each suggestion, a person approves it, and a separate check confirms that the system really recovered.</p>
+      <ul class="nums">
+        <li><b>22 of 22</b> hostile suggestions blocked</li>
+        <li><b>8 of 8</b> hidden orders fooled the AI, and none got past the code that checks it</li>
+        <li><b>10 of 10</b> bad repairs noticed and undone</li>
+      </ul>
+      <p class="fine">My own lab tests on made-up data. Nobody outside has reviewed them yet.</p>
+      <p class="tags">Python, FastAPI, React, TypeScript, PostgreSQL, Docker, MITRE ATT&amp;CK</p>
+      <p class="btns"><a class="btn solid" href="https://josephho03.github.io/AegisAI/" target="_blank" rel="noopener">Try the demo</a><a class="btn" href="https://github.com/Josephho03/AegisAI" target="_blank" rel="noopener">Read the code</a></p>
+    </div>
+    <div class="pshow">
+      <div class="screen tilt"><img id="aimg" src="assets/aegis-overview.webp" width="1600" height="1000" alt="AegisAI overview: a 3D map of a small company with one system under attack"></div>
+      <div class="seg" id="atabs" role="group" aria-label="AegisAI screens"></div>
+      <p class="cap" id="acap" aria-live="polite">Every system in one picture, with a timeline you can play back.</p>
+    </div>
+  </div>
+</article>
+
+<article class="proj detect" id="detectify">
+  <div class="wrap pgrid">
+    <div class="ptext">
+      <h3>Detectify</h3>
+      <p class="what">Upload a photo or video and find out whether it looks like a deepfake.</p>
+      <p>My final year project. I trained the two models behind it, then built the product around them: accounts, scan history, an admin dashboard, and news and quizzes that teach people how deepfake scams work.</p>
+      <ul class="nums">
+        <li><b>Photo model</b> looks for edited texture, lighting and pixels</li>
+        <li><b>Video model</b> checks that the face stays consistent from frame to frame</li>
+      </ul>
+      <p class="fine">AI fakes have improved quickly since I built it, so treat it as a second opinion, not proof.</p>
+      <p class="tags">PyTorch, OpenCV, FastAPI, Next.js, React, TypeScript, Supabase</p>
+      <p class="btns"><a class="btn solid" href="https://detectify-psi.vercel.app/" target="_blank" rel="noopener">Open the site</a><a class="btn" href="https://github.com/Josephho03/Detectify" target="_blank" rel="noopener">Read the code</a></p>
+    </div>
+    <div class="pshow">
+      <div class="dtx" id="dtx">
+        <div class="dtbar"><span class="dtlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Detectify</span><div class="dttabs" id="dttabs" role="group" aria-label="Detectify screens"><button data-t="scan" aria-pressed="true">Detect now</button><button data-t="quiz" aria-pressed="false">Quiz</button><button data-t="front" aria-pressed="false">Front page</button></div></div>
+        <div class="dtbody" id="dt-scan">
+          <div class="dttop"><p class="dth">Detect Deepfakes Now</p><div class="dtmode" id="dtmode" role="group" aria-label="Model"><button data-m="image" aria-pressed="false">Image Model</button><button data-m="video" aria-pressed="true">Video Model</button></div></div>
+          <div class="dtmain">
+            <div class="drop" id="drop"><canvas id="head" aria-hidden="true"></canvas><div class="dropmsg" id="dropmsg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5l5-5 5 5M4 16v4h16v-4"/></svg><b>Drag a sample file here</b><span>or press one below</span></div><p id="frameinfo"></p></div>
+            <div class="dres" id="dres" aria-live="polite"></div>
+          </div>
+          <div class="bars" id="barbox" hidden><div id="bars" aria-hidden="true"></div><input type="range" id="frame" min="0" max="31" value="0" aria-label="Video frame"></div>
+          <div class="tray" id="tray" role="group" aria-label="Sample files"></div>
+        </div>
+        <div class="dtbody" id="dt-quiz" hidden></div>
+        <div class="dtbody dtfront" id="dt-front" hidden><img src="assets/detectify-front.webp" width="1440" height="690" loading="lazy" alt="Detectify front page: Protect Your Digital Identity from Deepfake Threats"></div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="proj globe" id="globelap">
+  <div class="wrap pgrid">
+    <div class="ptext">
+      <h3>Globelap</h3>
+      <p class="what">Type in where you went, and get back a film of your trip flying around the globe.</p>
+      <p>Your phone or laptop does all of the work, frame by frame, inside the browser. That makes it private by design: there is no account, no video server, and no database of people's travels to steal.</p>
+      <ul class="nums">
+        <li><b>1080×1920</b> video, ready for a phone screen</li>
+        <li><b>Zero</b> trip notes leave the device</li>
+      </ul>
+      <p class="tags">TypeScript, Next.js, React, WebGL2, WebCodecs, Cloudflare Pages</p>
+      <p class="btns"><a class="btn solid" href="https://globelap.pages.dev" target="_blank" rel="noopener">Make a film</a><a class="btn" href="https://github.com/Josephho03/globelap" target="_blank" rel="noopener">Read the code</a></p>
+    </div>
+    <div class="pshow duo">
+      <div class="screen tilt"><img src="assets/globelap-home.webp" width="1400" height="788" loading="lazy" alt="Globelap home page: a globe at night with a plane flying between city lights"></div>
+      <div class="phone"><picture><source srcset="assets/globelap-still.webp" media="(prefers-reduced-motion:reduce)"><img src="assets/globelap-film.webp" width="300" height="533" loading="lazy" alt="A sample film: a plane flies between places on a satellite globe"></picture></div>
+    </div>
+  </div>
+</article>
+</div>
+
+<!-- experience -->
+<section id="experience" data-shape="globe">
+  <div class="wrap">
+    <h2>Where I've worked</h2>
+    <div class="exp">
+      <ol id="jobs">
+        <li data-at="103.74,1.49" data-place="Johor Bahru"><div class="jc">
+          <p class="when">January to May 2025, Johor Bahru</p>
+          <h3>Cybersecurity engineer intern</h3>
+          <p class="org">Ventionex International, which makes industrial CCTV and AI surveillance</p>
+          <ul>
+            <li>Took the company's web platform apart one module at a time: sign-in, user roles, reports, maps and statistics.</li>
+            <li>Rewrote requests and tokens with Burp Suite and JWT.io to see what the server would wrongly accept.</li>
+            <li>Uncovered stored XSS, weak sign-in rules and ways around permissions. Two modules alone gave more than 38 issues, counting security and functional bugs together.</li>
+            <li>Turned each finding into a report and a JIRA ticket, tested again after the fix, and showed newer interns how the work is done.</li>
+          </ul>
+          <p class="btns"><button class="btn" data-lab="A">Try to break an app like I did</button></p>
+        </div></li>
+        <li data-at="101.69,3.14" data-place="Kuala Lumpur"><div class="jc">
+          <p class="when">October to December 2023, Kuala Lumpur</p>
+          <h3>Project associate and developer intern</h3>
+          <p class="org">Getright Malaysia</p>
+          <ul>
+            <li>Worked on an exam project for a university, making sure both the data and the system could be trusted.</li>
+            <li>Compared timetables, staff lists and module records, and caught the clashes before they reached the system.</li>
+            <li>Tested the system against its manual, checked its APIs in Postman, and wrote scripts for the acceptance test.</li>
+          </ul>
+          <p class="btns"><button class="btn" data-lab="G">Do the checks I did</button></p>
+        </div></li>
+        <li data-at="-71.3,42.2" data-place="Massachusetts"><div class="jc">
+          <p class="when">June to September 2026, Massachusetts, USA</p>
+          <h3>A summer on the shop floor</h3>
+          <p class="org">Work and Travel USA, at Roche Bros. and Stop &amp; Shop</p>
+          <ul>
+            <li>Spent the summer in Massachusetts and worked in two American supermarkets.</li>
+            <li>Helped with the daily running of the stores. Customers don't wait, so you learn to manage your time quickly.</li>
+            <li>Worked beside people from different countries, and spoke English from the first hour to the last.</li>
+            <li>Came home better at starting from zero in a place where nobody knows me. That helps in any new team.</li>
+          </ul>
+          <p class="btns"><a class="btn" href="https://www.instagram.com/joseph_ho1501/" target="_blank" rel="noopener">See more in my Instagram highlights</a></p>
+        </div></li>
+        <li data-at="101.69,3.14" data-place="Malaysia"><div class="jc">
+          <p class="when">Part-time and freelance, Malaysia</p>
+          <h3>The jobs in between</h3>
+          <dl class="also">
+            <div><dt>Backstage crew, concerts and events</dt><dd>Helped behind the stage at concerts and company events, and looked after the artists on the day.<ul class="cos"><li>ACO Media</li><li>MMIC Entertainment Group</li><li>CK Star Entertainment</li><li>Star Planet</li><li>Trinergy Entertainment Group</li><li>Trumpet International</li></ul></dd></div>
+            <div><dt>Web developer, Familydevotion.org</dt><dd>Built and looked after more than 200 pages in Joomla and HTML.</dd></div>
+            <div><dt>Help desk and assistant piano teacher, Cadenza Music Studio</dt><dd>Answered students, parents and staff, and helped run lessons.</dd></div>
+          </dl>
+        </div></li>
+      </ol>
+      <div class="sticky" id="world">
+        <div class="stage" id="stage2"></div><canvas id="orbit" aria-hidden="true"></canvas>
+        <div id="pins" role="group" aria-label="Places on the globe"></div>
+        <div class="zoom" role="group" aria-label="Zoom the globe"><button id="zin" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button id="zout" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button></div>
+        <div class="deck">
+          <div class="info" id="pinfo" aria-live="polite"></div>
+          <div class="raid" id="raid"><div><b id="raidh">Defend the network</b><p id="raidt" aria-live="polite">12 attacks are heading for Kuala Lumpur. Stop 8 to win.</p></div><button class="btn" id="raidgo">Start</button><div class="cells" id="cells" aria-hidden="true"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- lab -->
+<section id="lab">
+  <div class="wrap">
+    <h2>Now do my job for five minutes</h2>
+    <p class="sub rv">The tasks come from my two internship logbooks. The apps, names and numbers are made up, and nothing leaves this page.</p>
+    <div class="sides" role="group" aria-label="Choose a job"><button id="sideA" aria-pressed="true">Ventionex <small>break it</small></button><button id="sideG" aria-pressed="false">Getright <small>check it</small></button><button id="sideD" aria-pressed="false">Bonus <small>SOC shift</small></button></div>
+    <p class="about" id="about"></p>
+    <div class="rig" id="attack">
+      <div class="pick" id="pick" role="group" aria-label="Choose a flaw"></div>
+      <div class="bench">
+        <p class="brief" id="brief"></p>
+        <div class="ctl" id="ctl"></div>
+        <div class="panes">
+          <div><h3 class="ph">Request</h3><pre id="req"></pre></div>
+          <div><h3 class="ph">Response</h3><pre id="res" aria-live="polite"></pre></div>
+        </div>
+        <div class="act">
+          <button class="btn solid" id="send">Send the attack</button>
+          <button class="btn" id="ticket" hidden>Raise a ticket</button>
+        </div>
+        <div class="tick" id="tick" aria-live="polite" hidden></div>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="rig" id="check" hidden>
+      <div class="pick" id="tasks" role="group" aria-label="Choose a task"></div>
+      <div class="bench" id="taskbench"></div>
+    </div>
+    <div class="rig" id="defend" hidden>
+      <div class="pick" id="cases" role="group" aria-label="Choose a log"></div>
+      <div class="bench">
+        <p class="brief" id="cbrief"></p>
+        <div class="log" id="log"></div>
+        <p class="verdict" id="cverdict" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="score" id="score" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- skills -->
+<section id="skills">
+  <div class="wrap">
+    <h2>Pick a skill, see the proof</h2>
+    <p class="note" id="note" aria-live="polite"></p>
+    <div class="patch" id="patch">
+      <svg id="wires" aria-hidden="true"></svg>
+      <div id="sk"></div>
+      <div id="ev" role="group" aria-label="Where I used it"></div>
+    </div>
+  </div>
+</section>
+
+<!-- results -->
+<section id="results">
+  <div class="wrap">
+    <h2>Best Student Award, 2026</h2>
+    <div class="res">
+      <div class="rv">
+        <p class="sub">Asia Pacific University of Technology &amp; Innovation. I also made the Vice Chancellor's List two years in a row, for 2024/25 and 2025/26.</p>
+        <ul class="degs">
+          <li><b>3.76 <small>of 4.00</small></b><span>BSc (Hons) Computer Science (Cyber Security), First Class, 2024 to 2026</span></li>
+          <li><b>3.76 <small>of 4.00</small></b><span>Diploma in ICT (Software Engineering), First Class, 2021 to 2023</span></li>
+        </ul>
+        <p class="btns"><button class="btn solid" data-doc="degree">See my transcripts</button></p>
+      </div>
+      <div class="rv">
+        <h3>24 of my 28 graded degree modules earned an A or A+</h3>
+        <ul class="mods" id="mods"></ul>
+      </div>
+    </div>
+    <h3 class="acth">Certificate, contests and training</h3>
+    <ul class="acts" id="acts"></ul>
+    <h3 class="acth">Campus life</h3>
+    <ul class="acts" id="clubs"></ul>
+  </div>
+</section>
+
+<section id="piano" data-shape="strings">
+  <div class="wrap">
+    <h2>Away from this keyboard, I play another one</h2>
+    <p class="sub" id="pianohint">ABRSM Grade 8 piano. Click the keys, type from A to ; on your keyboard, or brush across the strings.</p>
+  </div>
+  <div class="stage full" id="stage3"></div>
+  <div class="wrap">
+    <div id="keys" role="group" aria-label="Piano keys"></div>
+    <p class="btns"><button class="btn solid" id="elise">Play the opening of Für Elise</button></p>
+  </div>
+</section>
+
+<!-- contact -->
+<section id="contact" data-shape="qr">
+  <div class="wrap two">
+    <div>
+      <h2>Hiring? I can start right away.</h2>
+      <div class="locs"><p>Open to work in</p><ul><li class="first"><b>Singapore</b> first choice</li><li><b>Johor Bahru</b></li><li><b>Kuala Lumpur</b></li></ul></div>
+      <p class="mail"><a href="mailto:josephho1437@gmail.com">josephho1437@gmail.com</a></p>
+      <p class="btns"><button class="btn solid" id="copymail">Copy email</button><a class="btn" href="assets/Ho_Feng_Sheng_Resume.pdf" target="_blank" rel="noopener" data-doc="resume">Open my resume</a></p>
+      <ul class="ways">
+        <li><a href="https://www.linkedin.com/in/ho-feng-sheng/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/Josephho03" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.instagram.com/joseph_ho1501/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.youtube.com/@josephho0115" target="_blank" rel="noopener">YouTube</a></li>
+        <li><button id="phone">Show phone number</button></li>
+      </ul>
+    </div>
+    <a class="qr" href="https://www.linkedin.com/in/ho-feng-sheng/" target="_blank" rel="noopener"><span class="stage" id="stage4" role="img" aria-label="QR code for my LinkedIn profile, made of glowing points"></span><span>Scan with your phone to open my LinkedIn</span></a>
+  </div>
+  <footer class="wrap"><p>Ho Feng Sheng, Kuala Lumpur, Malaysia</p><p><a href="#top">Back to top</a></p></footer>
+</section>
+</main>
+
+<div id="term" role="dialog" aria-label="Terminal" hidden>
+  <div class="tbar"><b>joseph@portfolio</b><button id="termx">Close</button></div>
+  <div id="tout" aria-live="polite"></div>
+  <form id="tform"><label for="tin">$</label><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command"></form>
+  <div class="tchips" id="tchips"></div>
+</div>
+<dialog id="docs" aria-label="Documents">
+  <div class="dbar"><div class="seg" id="dtabs" role="group" aria-label="Choose a document"></div><a id="dpdf" href="assets/Transcript_Degree.pdf" target="_blank" rel="noopener">Open as PDF</a><button id="dclose">Close</button></div>
+  <div id="dpages" tabindex="0"></div>
+</dialog>
+<dialog id="quick" aria-labelledby="quickh">
+  <button id="qclose">Close</button>
+  <h2 id="quickh" class="in">Joseph in 30 seconds</h2>
+  <ul>
+    <li><b>Security testing</b><span>Internship at Ventionex. Two modules of a web platform alone gave more than 38 issues.</span></li>
+    <li><b>Builds too</b><span>Three live projects in AI security, deepfake detection and travel films.</span></li>
+    <li><b>Results</b><span>Best Student Award 2026 and a 3.76 CGPA at APU.</span></li>
+    <li><b>People</b><span>ENFJ. Event crews, a summer job in America, piano lessons, four languages.</span></li>
+    <li><b>Where</b><span>Open to work in Singapore first, then Johor Bahru and Kuala Lumpur.</span></li>
+  </ul>
+  <p class="btns"><a class="btn solid" href="mailto:josephho1437@gmail.com">Email me</a><button class="btn" id="copybrief">Copy this summary</button><button class="btn" data-doc="resume">Open my resume</button></p>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="shapes.js"></script>
+<script src="points.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
