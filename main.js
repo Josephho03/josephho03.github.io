@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = Points.calm, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), root = document.documentElement;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const hover = matchMedia('(hover:hover)').matches, narrow = matchMedia('(max-width:1000px)'), sleep = ms => new Promise(r => setTimeout(r, ms));
+const hover = matchMedia('(hover:hover)').matches, narrow = matchMedia('(max-width:1000px)'), phone = matchMedia('(max-width:760px)'), sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- toast and copy ---------- */
 let toastT;
@@ -11,9 +11,16 @@ const copy = async (text, done) => {
   try { await navigator.clipboard.writeText(text); toast(done); }
   catch { toast('Copying is blocked here. Email: josephho1437@gmail.com'); }
 };
+/* the phone's own share sheet, or a copied link where there is none */
+const SITE = 'https://josephho03.github.io/';
+const share = async () => {
+  if (navigator.share) { try { await navigator.share({ title: 'Ho Feng Sheng', text: 'Ho Feng Sheng, cybersecurity portfolio', url: SITE }); } catch {} return; }
+  try { await navigator.clipboard.writeText(SITE); toast('Link copied'); } catch { toast('The link is josephho03.github.io'); }
+};
+$$('[data-share]').forEach(b => { b.onclick = () => { openMenu(false); share(); }; });
 $('#copymail').onclick = () => copy('josephho1437@gmail.com', 'Email address copied');
 $('#copybrief').onclick = () => copy(
-`Ho Feng Sheng (Joseph), cybersecurity student at Asia Pacific University (APU), Kuala Lumpur.
+`Ho Feng Sheng (Joseph), cybersecurity graduate from Asia Pacific University (APU), Kuala Lumpur.
 Open to work in: Singapore (first choice), Johor Bahru, Kuala Lumpur.
 Wants to work in: application security, security testing or security operations.
 Results: CGPA 3.76/4.00, First Class, Best Student Award 2026, CCNA 2024.
@@ -64,20 +71,24 @@ const seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersect
 $$('.rv,h2').forEach(n => seen.observe(n));
 
 /* ---------- navigation ---------- */
-const nav = $('#nav'), links = $$('#links a[href^="#"]'), menu = $('#menu'), sections = $$('main>section[id]');
+const nav = $('#nav'), links = $$('#links a[href^="#"],#tabs a'), menu = $('#menu'), sections = $$('main>section[id]');
 const openMenu = on => { nav.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; };
 menu.onclick = () => openMenu(!nav.classList.contains('open'));
 $('#links').addEventListener('click', e => e.target.closest('a') && openMenu(false));
 const cards = $$('.proj');
-const fit = () => cards.forEach(c => { c.style.top = Math.min(0, innerHeight - c.offsetHeight) + 'px'; });
+const fit = () => cards.forEach(c => { c.style.top = phone.matches ? '' : Math.min(0, innerHeight - c.offsetHeight) + 'px'; });
+let lastY = 0;
 { const ro = new ResizeObserver(() => fit()); cards.forEach(c => ro.observe(c)); }
 const onScroll = () => {
   const H = innerHeight, max = root.scrollHeight - H;
   $('#bar').style.transform = `scaleX(${clamp(scrollY / max, 0, 1)})`;
   nav.classList.toggle('past', scrollY > 24);
+  /* phones: the header makes room while reading down, and comes back on the way up */
+  const y = clamp(scrollY, 0, max); root.classList.toggle('deep', y > H * 0.5); if (Math.abs(y - lastY) > 7) { root.classList.toggle('down', y > lastY && y > 120); lastY = y; }
   let here = ''; for (const s of sections) if (s.getBoundingClientRect().top < H * 0.45) here = s.id;
   links.forEach(a => a.hash === '#' + here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-  if (!calm) cards.forEach((c, i) => { const n = cards[i + 1]; if (!n) return; const p = clamp(1 - n.getBoundingClientRect().top / H, 0, 1); c.style.transform = p ? `scale(${1 - p * 0.06})` : ''; c.style.filter = p > 0.02 ? `brightness(${1 - p * 0.55})` : ''; });
+  if (phone.matches) cards.forEach(c => { c.style.transform = c.style.filter = ''; });
+  else if (!calm) cards.forEach((c, i) => { const n = cards[i + 1]; if (!n) return; const p = clamp(1 - n.getBoundingClientRect().top / H, 0, 1); c.style.transform = p ? `scale(${1 - p * 0.06})` : ''; c.style.filter = p > 0.02 ? `brightness(${1 - p * 0.55})` : ''; });
 };
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { fit(); onScroll(); wire(); });
 addEventListener('load', () => { fit(); onScroll(); wire(); });
@@ -173,15 +184,21 @@ Points.hooks.push((t, dt) => {
 /* ---------- transcripts and resume open on the page, the PDFs stay one click away ---------- */
 {
   const docs = $('#docs'), files = { degree: ['Degree transcript', 'Transcript_Degree.pdf', 2, 'transcript-degree'], diploma: ['Diploma transcript', 'Transcript_Diploma.pdf', 2, 'transcript-diploma'], resume: ['Resume', 'Ho_Feng_Sheng_Resume.pdf', 1, 'resume'] };
-  const tabs = Object.entries(files).map(([k, f]) => { const b = el('button', { textContent: f[0] }); b.onclick = () => show(k); b.k = k; return b; }); $('#dtabs').append(...tabs);
-  const show = k => { const [name, pdf, n, img] = files[k]; tabs.forEach(b => b.setAttribute('aria-pressed', b.k === k)); $('#dpdf').href = 'assets/' + pdf; $('#dpages').replaceChildren(...Array.from({ length: n }, (_, i) => el('img', { src: `assets/${img}-${i + 1}.webp`, alt: `${name}, page ${i + 1} of ${n}` }))); $('#dpages').scrollTop = 0; };
+  const tabs = Object.entries(files).map(([k, f]) => { const [a, ...more] = f[0].split(' '), b = el('button', {}, a, el('span', { className: 'lg', textContent: more.length ? ' ' + more.join(' ') : '' })); b.onclick = () => show(k); b.k = k; return b; }); $('#dtabs').append(...tabs);
+  const show = k => { const [name, pdf, n, img] = files[k]; tabs.forEach(b => b.setAttribute('aria-pressed', b.k === k)); $('#dpdf').href = 'assets/' + pdf; $('#dpages').replaceChildren(...Array.from({ length: n }, (_, i) => el('img', { src: `assets/${img}-${i + 1}.webp`, alt: `${name}, page ${i + 1} of ${n}` }))); $('#dpages').classList.remove('big'); $('#dpages').scrollTo(0, 0); $('#dhint').textContent = 'Tap the page to zoom in'; };
+  /* phones: a tap zooms in on that spot, another tap zooms out */
+  const sheet = $('#dpages'); sheet.addEventListener('click', e => {
+    const im = e.target.closest('img'); if (!im || !phone.matches) return;
+    const r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, big = sheet.classList.toggle('big'); $('#dhint').textContent = big ? 'Drag to read, tap to zoom out' : 'Tap the page to zoom in';
+    const q = im.getBoundingClientRect(), b = sheet.getBoundingClientRect(); sheet.scrollLeft += q.left + q.width * fx - b.left - b.width / 2; sheet.scrollTop += q.top + q.height * fy - b.top - b.height / 2;
+  });
   window.openDoc = k => { $('#quick').close(); show(k); if (!docs.open) docs.showModal(); };
   $$('[data-doc]').forEach(b => b.addEventListener('click', e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); openMenu(false); openDoc(b.dataset.doc); }));
   $('#dclose').onclick = () => docs.close(); $('#qclose').onclick = () => $('#quick').close();
   $$('[data-quick]').forEach(b => { b.onclick = () => $('#quick').showModal(); });
   $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 }
-if (!hover) $('#pianohint').textContent = 'ABRSM Grade 8 piano. Tap or slide along the keys, or brush across the strings.';
+if (!hover) $('#pianohint').textContent = 'ABRSM Grade 8 piano. Tap or slide along the keys, or brush across the strings. No sound? Turn off silent mode.';
 
 /* ---------- projects ---------- */
 const shots = [
@@ -459,7 +476,7 @@ const HOME = [101.69, 3.14], clampLat = v => clamp(v, -75, 75);
 const places = {
   sg: { at: [103.82, 1.35], view: [103.79, 1.4, 66], name: 'Singapore', side: 'br', head: 'Singapore, my first choice', text: "This is where I'd like to work next. It's just across the causeway from home." },
   jb: { at: [103.74, 1.49], view: [103.79, 1.44, 66], name: 'Johor Bahru', side: 'tr', head: 'Johor Bahru, home', text: 'I live here, and I did my cybersecurity internship here at Ventionex.', job: 0 },
-  kl: { at: HOME, view: [101.9, 3, 24], name: 'Kuala Lumpur', side: 'top', head: 'Kuala Lumpur, where I study', text: 'APU is here. So is Getright, where I did my diploma internship.', job: 1 },
+  kl: { at: HOME, view: [101.9, 3, 24], name: 'Kuala Lumpur', side: 'top', head: 'Kuala Lumpur, where I studied', text: 'APU is here. So is Getright, where I did my diploma internship.', job: 1 },
   ma: { at: [-71.3, 42.2], view: [-66, 38, 2.1], name: 'Massachusetts', side: 'top', head: 'Massachusetts, summer 2026', text: 'My Work and Travel summer, in two American supermarkets.', job: 2 },
 };
 const REGION = [102.75, 2.25, 15], EARTH = [109, 9, 1];
@@ -472,12 +489,20 @@ const tell = (head, text, n) => {
 const pins = Object.entries(places).map(([k, p]) => { const b = el('button', { className: 'pin ' + p.side }, el('i'), el('b', { textContent: p.name })); b.k = k; b.p = p; b.onclick = () => visitPlace(k); $('#pins').append(b); return b; });
 const group = el('button', { className: 'pin tr group' }, el('i'), el('b', { textContent: 'Malaysia and Singapore' })); group.onclick = () => region(); $('#pins').append(group);
 const choose = k => { at = k; pins.forEach(b => b.setAttribute('aria-pressed', b.k === k)); };
-const visitPlace = k => { if (game) return; choose(k); const p = places[k]; fly(p.view); tell(p.head, p.text, p.job); };
+const visitPlace = k => { if (game) return; choose(k); const p = places[k]; fly(p.view); if (phone.matches && p.job != null) { markJob(job = p.job); swipe(job); } tell(p.head, p.text, p.job); };
 const region = () => { choose(null); fly(REGION); tell('Home, studies and next stop', 'Press a place to fly in, or drag the map around.'); };
 const earth = () => { choose(null); fly(EARTH); tell('Three of my four places are neighbours', 'Zoom in with the plus button, or press the label.'); };
 /* each job has its own view: home ground for the Malaysian ones, a flight across the world for the summer in America */
 const views = [['jb', [102.95, 2.1, 15]], ['kl', [102.55, 2.45, 15]], ['ma', places.ma.view], [null, REGION]];
 const go = i => { if (i === job) return; job = i; jobs.forEach((j, k) => j.classList.toggle('on', k === i)); if (game || !started) return; const [k, v] = views[i]; choose(k); fly(v); k ? tell(places[k].head, places[k].text, places[k].job) : tell('Malaysia, in between', 'Event crews, web pages and piano lessons, alongside my studies.'); };
+/* phones: the jobs are cards to swipe, and the globe flies to the card you stop on */
+const rail = $('#jobs'), jobTabs = ['Ventionex', 'Getright', 'USA', 'Part-time'].map((t, i) => { const b = el('button', { textContent: t }); b.onclick = () => swipe(i); $('#jobbar').append(b); return b; });
+const leftOf = i => jobs[i].offsetLeft - jobs[0].offsetLeft, swipe = i => rail.scrollTo({ left: leftOf(i), behavior: calm ? 'auto' : 'smooth' });
+const markJob = i => jobTabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); markJob(0);
+let settled; rail.addEventListener('scroll', () => {
+  if (!phone.matches) return; const d = jobs.map((_, i) => Math.abs(leftOf(i) - rail.scrollLeft)), i = d.indexOf(Math.min(...d)); markJob(i);
+  clearTimeout(settled); settled = setTimeout(() => { started = true; go(i); }, 120);
+}, { passive: true });
 const jobIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !narrow.matches && go(jobs.indexOf(e.target))), { rootMargin: '-50% 0px -49% 0px' }); jobs.forEach(j => jobIO.observe(j));
 earth();
 /* the whole planet first, then the first flight in */
@@ -518,9 +543,9 @@ st2.addEventListener('pointerup', drop); st2.addEventListener('pointercancel', d
 const raid = $('#raid'), rh = $('#raidh'), rt = $('#raidt'), rb = $('#raidgo'), cells = Array.from({ length: 12 }, () => el('i')); $('#cells').append(...cells);
 const kinds = ['Phishing', 'Port scan', 'Stolen token', 'SQL injection', 'Fake login page', 'Password guessing', 'Code flooding', 'Stored XSS', 'Bot traffic', 'Deepfake call', 'Malware', 'Ransomware'];
 const from = [[121.47, 31.23], [139.69, 35.69], [151.21, -33.87], [77.21, 28.61], [55.27, 25.2], [115.86, -31.95], [126.98, 37.57], [67.01, 24.86], [120.98, 14.6], [36.82, -1.29], [116.4, 39.9], [72.88, 19.08], [130.84, -12.46], [47.5, -18.9]];
-const startGame = () => { fly([103, 9, 1]); choose(null); arcs = []; spin = 0; cells.forEach(c => { c.className = ''; }); game = { sent: 0, stopped: 0, lost: 0, next: 1.1, shake: 0, mix: from.map(p => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; world.classList.add('game'); rh.textContent = 'Attack on Kuala Lumpur'; rt.textContent = 'Press the red signals before they land.'; rb.textContent = 'Stop'; };
+const startGame = () => { world.classList.remove('over'); if (phone.matches) world.scrollIntoView({ block: 'start' }); fly([103, 9, 1]); choose(null); arcs = []; spin = 0; cells.forEach(c => { c.className = ''; }); game = { sent: 0, stopped: 0, lost: 0, next: 1.1, shake: 0, mix: from.map(p => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]) }; world.classList.add('game'); rh.textContent = 'Attack on Kuala Lumpur'; rt.textContent = 'Press the red signals before they land.'; rb.textContent = 'Stop'; };
 const endGame = done => {
-  const g = game; game = null; arcs = []; world.classList.remove('game'); rb.textContent = done ? 'Play again' : 'Start';
+  const g = game; game = null; arcs = []; world.classList.remove('game'); world.classList.toggle('over', !!done); rb.textContent = done ? 'Play again' : 'Start';
   if (done) { const ok = g.stopped >= 8; rh.textContent = `You stopped ${g.stopped} of 12`; rt.textContent = ok ? 'The network survived. Nice shift.' : 'The network went down. You need eight.'; if (ok) capture('shield'); }
   else { cells.forEach(c => { c.className = ''; }); rh.textContent = 'Defend the network'; rt.textContent = raidText; }
   region();
@@ -632,17 +657,17 @@ const strike = (i, v = 1, hand = false) => {
   const f = 440 * 2 ** ((60 + i - 69) / 12), t = ac.currentTime + 0.005, lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 9, t); lp.frequency.exponentialRampToValueAtTime(f * 2.2, t + 1.2); lp.connect(out);
   [[1, 0.2, 2.2], [2.001, 0.085, 1.4], [3.004, 0.04, 0.9], [4.01, 0.022, 0.6], [5.02, 0.012, 0.35]].forEach(([m, a, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(lp); o.start(t); o.stop(t + d + 0.05); });
 };
-let held = null;
+const held = new Map();
 const kb = $('#keys');
-kb.addEventListener('pointerdown', e => { const k = e.target.dataset?.k; if (k == null) return; e.preventDefault(); sound(); stopTune(); held = k; strike(+k, 1, true); });
-addEventListener('pointermove', e => { if (held == null) return; const k = document.elementFromPoint(e.clientX, e.clientY)?.dataset?.k; if (k != null && k !== held) { held = k; strike(+k, 1, true); } });
-['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { held = null; }));
+kb.addEventListener('pointerdown', e => { const k = e.target.dataset?.k; if (k == null) return; e.preventDefault(); sound(); stopTune(); held.set(e.pointerId, k); strike(+k, 1, true); });
+addEventListener('pointermove', e => { if (!held.has(e.pointerId)) return; const k = document.elementFromPoint(e.clientX, e.clientY)?.dataset?.k; if (k != null && k !== held.get(e.pointerId)) { held.set(e.pointerId, k); strike(+k, 1, true); } });
+['pointerup', 'pointercancel'].forEach(n => addEventListener(n, e => { held.delete(e.pointerId); }));
 kb.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.k && !e.repeat) { e.preventDefault(); sound(); strike(+e.target.dataset.k, 1, true); } });
 const piano = $('#piano'), inPiano = () => { const r = piano.getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4; };
 addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /input|textarea/i.test(e.target.tagName) || !inPiano()) return; const i = pc.indexOf(e.key.toLowerCase()); if (i >= 0) { sound(); stopTune(); strike(i, 1, true); } });
 let py = null;
 piano.addEventListener('pointermove', e => {
-  if (held != null || e.target.closest('#keys,button')) { py = null; return; }
+  if (held.size || e.target.closest('#keys,button')) { py = null; return; }
   const r = $('#stage3').getBoundingClientRect(), y = 1 - (e.clientY - r.top) / r.height * 2, at = (0.86 - y) / 0.084;
   if (py != null) { const a = Math.min(py, at), b = Math.max(py, at); for (let i = Math.ceil(a); i <= Math.floor(b); i++) if (i >= 0 && i < 17) strike(i, 0.45); } py = at;
 });
@@ -665,7 +690,7 @@ const visit = id => {  if (innerWidth < 760) closeTerm(); $(id).scrollIntoView()
 const sites = { aegisai: 'https://josephho03.github.io/AegisAI/', detectify: 'https://detectify-psi.vercel.app/', globelap: 'https://globelap.pages.dev', linkedin: 'https://www.linkedin.com/in/ho-feng-sheng/', github: 'https://github.com/Josephho03', instagram: 'https://www.instagram.com/joseph_ho1501/', youtube: 'https://www.youtube.com/@josephho0115' };
 const cmds = {
   help: () => print('whoami       who I am, in three lines', 'projects     the three things I built', 'open NAME    aegisai, detectify, globelap, linkedin, github, instagram, youtube', 'skills, experience, results, contact   go there', 'resume, transcript   read them here', 'source       read the note hidden in this page', 'flags        seven are hidden on this page', 'clear, exit'),
-  whoami: () => print('Ho Feng Sheng, but call me Joseph.', 'Cybersecurity student at APU, Kuala Lumpur. Best Student Award 2026.', 'I break web apps with permission, and I build them too.', 'Open to work: Singapore first, then Johor Bahru and Kuala Lumpur.'),
+  whoami: () => print('Ho Feng Sheng, but call me Joseph.', 'Cybersecurity graduate from APU, Kuala Lumpur. Best Student Award 2026.', 'I break web apps with permission, and I build them too.', 'Open to work: Singapore first, then Johor Bahru and Kuala Lumpur.'),
   projects: () => { print('aegisai      lets AI investigate attacks, but never decide', 'detectify    spots deepfakes in photos and videos', 'globelap     turns a trip into a film, inside the browser', 'Type open and a name to visit one.'); },
   open: a => { const k = (a[0] || '').toLowerCase(); if (!sites[k]) return print('Open what? Try: open aegisai'); print(link(sites[k], sites[k])); window.open(sites[k], '_blank', 'noopener'); },
   skills: () => visit('#skills'), experience: () => visit('#experience'), results: () => visit('#results'), lab: () => visit('#lab'), piano: () => visit('#piano'),
@@ -682,7 +707,8 @@ const run = line => {
   const t = line.trim(); if (!t) return; past.push(t); pi = past.length; const q = el('p', { className: 'q', textContent: '$ ' + t }); tout.append(q);
   const [c, ...a] = t.split(/\s+/), f = Object.hasOwn(cmds, c.toLowerCase()) && cmds[c.toLowerCase()]; f ? f(a) : print(`I don't know "${c}". Type help to see what I do know.`); tout.scrollTop = tout.scrollHeight;
 };
-const openTerm = () => { if (!term.hidden) return tin.focus(); term.hidden = false; if (!tout.children.length) print('Last login: you, just now.', 'Type a command, or press one below.'); tin.focus({ preventScroll: true }); };
+const openTerm = () => { if (!term.hidden) return tin.focus(); term.hidden = false; if (!tout.children.length) print('Last login: you, just now.', 'Type a command, or press one below.'); if (!phone.matches) tin.focus({ preventScroll: true }); };
+if (window.visualViewport) { const v = visualViewport, lift = () => { term.style.bottom = phone.matches && v.scale < 1.05 ? Math.max(0, innerHeight - v.height - v.offsetTop) + 'px' : ''; }; v.addEventListener('resize', lift); v.addEventListener('scroll', lift); }
 function closeTerm() { if (term.hidden) return; const inside = term.contains(document.activeElement); term.hidden = true; if (inside) $('#termbtn').focus({ preventScroll: true }); }
 $('#termbtn').onclick = () => { openMenu(false); term.hidden ? openTerm() : closeTerm(); }; $('#termx').onclick = closeTerm;
 $('#tform').onsubmit = e => { e.preventDefault(); const v = tin.value; tin.value = ''; run(v); };
@@ -693,6 +719,11 @@ addEventListener('keydown', e => {
   if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target.tagName)) { e.preventDefault(); openTerm(); }
 });
 console.log('%cYou opened the console. Good instinct.%c\nThere is a flag in the page source. Press / for a terminal to submit it.', 'color:#ffb02e;font-size:16px;font-weight:700', '');
+
+/* phones: the code opens this site, so a friend can scan it from your screen */
+if (QR === QR_SITE) { const q = $('.qr'); q.href = SITE; q.removeAttribute('target'); q.lastElementChild.textContent = 'Let a friend scan this to open the site on their phone'; $('#stage4').setAttribute('aria-label', 'QR code for this site, made of glowing points'); q.onclick = e => { e.preventDefault(); share(); }; }
+/* phones: the chosen task slides to the middle of its row */
+$$('.pick').forEach(p => new MutationObserver(() => { const b = $('[aria-pressed=true]', p); if (b && phone.matches) p.scrollTo({ left: b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); }).observe(p, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] }));
 
 /* without WebGL the QR code is drawn as a plain picture */
 if (!Points.ok) $('#stage4').innerHTML = `<svg viewBox="-4 -4 ${QR.n + 8} ${QR.n + 8}" shape-rendering="crispEdges"><path fill="#ffe3b4" d="M-4-4h${QR.n + 8}v${QR.n + 8}h-${QR.n + 8}z"/><path fill="#080b0d" d="${[...QR.d].map((b, i) => b === '1' ? `M${i % QR.n} ${i / QR.n | 0}h1v1h-1z` : '').join('')}"/></svg>`;

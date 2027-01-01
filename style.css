@@ -354,3 +354,108 @@ dialog[open]{animation:pop .35s var(--ease)}:root:has(dialog[open]){overflow:hid
 }
 /* on phones the message sits at the bottom, clear of the portrait, unless the terminal is open there */
 @media(max-width:760px){#toast{top:auto;bottom:22px;transform:translate(-50%,60px)}body:has(#term:not([hidden])) #toast{top:84px;bottom:auto}}
+
+/* ---------- phones: everything below leaves larger screens as they are ---------- */
+.ph-only,#tabs,#jobbar,#dhint{display:none}
+@media(hover:none){.btn.solid:hover{background:var(--ac);border-color:var(--ac)}.btn:hover{border-color:#ffffff59}.btn.solid:active{background:#fff}.four button:hover{transform:none}#scan:hover{background:none;color:var(--amber)}.zoom button:hover{background:none;color:inherit}.raid .btn:hover{background:none;color:#ff9a8f}}
+@media(max-width:760px){
+  :root{--hd:60px;--dock:calc(62px + env(safe-area-inset-bottom));--pad:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  html{scroll-padding:0 0 var(--dock);-webkit-tap-highlight-color:transparent}
+  .lg{display:none}.ph-only{display:revert}
+  a,button{touch-action:manipulation}
+  main>section{padding-block:72px}
+  h2{font-size:clamp(30px,8.6vw,44px)}
+  .btn{justify-content:center}.btns{gap:10px;margin-top:24px}.btns .btn{flex:1 1 auto;padding:0 14px}
+  .sub{font-size:17px;margin-top:14px}
+
+  /* header: steps aside while reading down */
+  #nav{padding:8px var(--pad);gap:8px;transition:transform .3s var(--ease),background .3s}
+  .down #nav:not(.open){transform:translateY(-102%)}
+  #termbtn b{display:none}#menu{padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px}
+  #links{padding:80px var(--pad) 30px;font-size:clamp(25px,4.6vh,32px);gap:0}#links a{padding:9px 0}
+  #links .cv{font-size:19px;margin-top:14px}#links button{font-size:19px;font-weight:660;padding:9px 0;min-height:46px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+
+  /* the dock */
+  #tabs{position:fixed;inset:auto 0 0;z-index:15;display:flex;padding:0 max(6px,env(safe-area-inset-left)) env(safe-area-inset-bottom);background:#0b1013;border-top:1px solid var(--line);transform:translateY(102%);visibility:hidden;transition:transform .35s var(--ease),visibility .35s}
+  .deep #tabs{transform:none;visibility:visible}
+  #tabs a{flex:1 1 0;height:61px;display:grid;place-content:center;justify-items:center;gap:5px;font-size:12px;line-height:1;font-weight:560;color:var(--soft);text-decoration:none;white-space:nowrap}
+  #tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  #tabs [aria-current]{color:var(--amber)}#tabs a:active{color:#fff}
+
+  /* first screen: scanner, name and both buttons without scrolling */
+  main>.hero{display:flex;flex-direction:column;min-height:max(520px,100svh);padding:66px var(--pad) max(18px,env(safe-area-inset-bottom));gap:0;align-items:stretch}
+  .hero .reader{flex:1 1 0;height:auto;min-height:200px;max-height:460px;width:min(100%,340px);margin:0 auto auto;align-self:center;gap:8px}
+  .reader .stage{margin-top:12px;min-height:0}#scan{margin-bottom:12px;min-height:46px}
+  h1{font-size:min(19.4vw,12.4svh);margin-top:16px}.role{font-size:20px;margin-top:14px}.where{font-size:15.5px;margin-top:6px;text-wrap:balance}
+  .hero .btns{margin-top:16px;flex-wrap:nowrap}.hero .btn{font-size:15.5px;white-space:nowrap;padding:0 10px}
+
+  .lead{margin-top:20px;font-size:18px}.enfj{margin-top:32px}.facts{margin-top:24px}#fourtext{min-height:6.2em}
+  .four button{border-radius:12px;aspect-ratio:1.15}
+  .shot{max-width:none}.dev img{aspect-ratio:5/6;object-fit:cover;object-position:50% 62%}
+
+  /* projects: the picture comes right after the one-line summary, and nothing slides over it */
+  main>.workhead{padding-block:16px 30px}
+  .proj{position:relative;top:auto!important;min-height:0;padding-block:44px 48px;border-radius:0}
+  .pgrid{display:flex;flex-direction:column;gap:0;align-items:stretch}.ptext{display:contents}
+  .ptext>*{order:3}.ptext>h3{order:0}.ptext>.what{order:1}.pshow{order:2;margin:22px 0 4px}
+  .proj h3{font-size:clamp(42px,13vw,60px)}.what{font-size:19.5px;margin-top:12px}
+  .aegis .screen{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.aegis .screen img{width:178%;max-width:none}
+  .aegis .cap::after{content:" Swipe the picture sideways to see the rest."}
+  #atabs{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}#atabs button{padding:0 8px}
+  .cap{font-size:15px;margin-top:10px;min-height:4.6em}
+  .nums{margin-top:18px}.nums li{grid-template-columns:6.9em 1fr;gap:10px}
+  .duo{padding-bottom:44px}.drop{min-height:210px}
+
+  /* jobs: cards to swipe under the globe */
+  #experience{padding-bottom:40px}
+  .exp{display:flex;flex-direction:column;gap:0}#world{order:1}#jobbar{order:2}#jobs{order:3}
+  .sticky{margin-top:12px;scroll-margin-top:var(--hd)}.sticky .stage,#orbit,#pins{height:min(42svh,84vw)}
+  .deck{margin-top:8px}.info{min-height:88px;padding:11px 15px;font-size:15.5px;align-items:center}.info b{font-size:16.5px}
+  .raid{padding:8px 8px 8px 15px;min-height:60px}.raid b{font-size:16.5px}.raid p,.cells{display:none}
+  .game .raid,.over .raid{padding:11px 15px 13px;min-height:88px}.game .raid p,.over .raid p{display:block}.game .cells,.over .cells{display:grid}
+  #jobbar{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-top:22px}
+  #jobbar button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14.5px;font-weight:600;padding:0 4px;transition:background .2s,color .2s}#jobbar [aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#140d02}
+  #jobs{display:flex;gap:12px;margin:12px calc(var(--pad)*-1) 0;padding:0 var(--pad);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);overscroll-behavior-x:contain;scrollbar-width:none}
+  #jobs::-webkit-scrollbar,.pick::-webkit-scrollbar,.screen::-webkit-scrollbar{display:none}
+  #jobs>li{flex:0 0 calc(100% - 18px);scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;background:#0f1519f2;display:flex}
+  .jc{padding:20px 18px;display:flex;flex-direction:column;width:100%}.jc .btns{margin-top:auto;padding-top:20px}
+  #jobs h3{font-size:25px;margin-top:6px}.when{font-size:15px}.org{font-size:16px;margin-top:6px}
+  #jobs .jc>ul{margin-top:14px;gap:9px;font-size:16px;line-height:1.45}.also{margin-top:12px;font-size:15.5px;line-height:1.45}.also div{padding:10px 0}.cos{gap:5px;margin-top:8px}.cos li{font-size:14px;padding:3px 8px}
+
+  /* try my job */
+  .sides{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px}.sides button{text-align:center;padding:8px 2px;line-height:1.25;font-size:16px}.sides small{display:block;margin:0;font-size:14px}
+  .rig{margin-inline:calc(var(--pad)*-1 + 8px)}.bench{padding:18px 16px 20px}
+  .pick{flex-flow:row nowrap;overflow-x:auto;gap:6px;padding:10px;overscroll-behavior-x:contain;scrollbar-width:none}
+  .pick button{flex:none;min-height:46px;padding:0 14px;border:1px solid var(--line);font-size:15.5px;white-space:nowrap}.pick [aria-pressed=true]{box-shadow:none;border-color:var(--ac)}
+  .panes{gap:12px}.act{gap:10px;margin-top:16px}.act .btn{flex:1 1 auto}.verdict{margin-top:16px;padding-top:14px}
+  .ctl input[type=text]{font-size:16px}
+
+  /* skills */
+  #skills{padding-block:72px 30px}.note{top:0;padding:10px 0;transition:top .3s var(--ease);min-height:4.6em}html:not(.down) .note{top:var(--hd)}
+  #sk{gap:14px}#sk div{gap:7px 6px}#sk button{min-height:42px;padding:0 12px;font-size:14.5px}#sk h3{margin-bottom:3px}
+
+  /* results */
+  #results{padding-block:30px 40px;scroll-margin-top:0}.res{gap:10px}.res>div:last-child{padding-top:20px}
+  .degs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}.degs li{display:block;border:0;padding:0}.degs b{font-size:58px}.degs small{display:inline;margin-left:5px}.degs span{display:block;margin-top:8px;font-size:15px;line-height:1.4}
+  .mods li{padding:7px 0;font-size:16px}
+  .acth{margin-top:44px}.acts{margin-top:10px}.acts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:baseline;padding:11px 0}.acts b{grid-area:1/1;font-size:17px;margin:0}.acts span{grid-area:1/2;font-size:14px}.acts p{grid-column:1/-1;font-size:15.5px;line-height:1.4}
+
+  /* piano: full width, so each key fits a finger */
+  #piano{padding-block:44px 52px}#pianohint{text-shadow:0 0 4px var(--bg),0 0 4px var(--bg),0 0 8px var(--bg),0 0 8px var(--bg)}#piano .full{height:150px;margin-top:8px}#keys{height:230px;margin:14px calc(var(--pad)*-1 + 4px) 0}
+
+  /* contact */
+  #contact{min-height:0;padding:72px 0 var(--dock);scroll-margin-top:0;display:block}#contact .two{gap:36px}
+  #contact h2{font-size:clamp(36px,10.4vw,54px)}.locs{margin-top:20px}.locs ul{gap:8px}.locs li{flex:1 1 30%;padding:10px 12px;font-size:16.5px;text-align:center}.locs .first{flex-basis:100%}.mail{margin-top:20px;font-size:clamp(20px,5.9vw,28px)}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:16px;margin-top:10px}.ways a,.ways button{width:100%;min-height:48px;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-decoration:none}
+  .qr{width:min(76vw,320px);font-size:16px}footer.wrap{margin-top:44px}
+
+  /* windows that open on top */
+  #toast{bottom:calc(var(--dock) + 14px);text-align:center;padding:12px 18px}
+  #term{max-height:calc(100dvh - 20px);z-index:40}#tout{height:min(290px,34dvh)}.tchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:max(16px,env(safe-area-inset-bottom))}.tchips button{flex:none;min-height:44px}
+  #docs{width:100vw;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}.dbar{padding:10px var(--pad);gap:8px}.dbar .seg{flex:1 1 60%;flex-wrap:nowrap;margin:0;gap:6px}.dbar .seg button{flex:1;padding:0 4px;font-size:15px}.dbar>button{padding:0 13px}#dhint{order:1;flex:1 1 50%}.dbar a{order:2;min-height:34px}
+  #dhint{display:block;font-size:14.5px;color:var(--soft)}#dpages{padding:10px 10px max(16px,env(safe-area-inset-bottom))}#dpages.big img{width:240%;max-width:none}
+  #quick{width:100vw;max-height:95dvh;margin:auto 0 0;border-radius:18px 18px 0 0;border-inline:0;border-bottom:0;padding:24px var(--pad) max(20px,env(safe-area-inset-bottom))}#quick h2{font-size:24px;line-height:44px;margin-top:-8px}#quick ul{margin-top:10px}#quick li{padding:7px 0;gap:0;font-size:15.5px;line-height:1.35}#quick .btns{margin-top:14px}
+}
+@media(max-width:360px){#nav .me{font-size:15px;white-space:nowrap}#termbtn{padding:0 9px;gap:7px}#menu{padding:0 11px}.degs small{display:block;margin:0}#tabs a{font-size:11px}.hero .btn{font-size:14.5px;padding:0 6px}#jobbar button{font-size:13.5px}}
+/* a phone held sideways */
+@media(min-width:761px) and (max-width:1000px) and (max-height:500px){main>.hero{min-height:100svh;padding-block:64px 16px}.reader{height:calc(100svh - 84px);max-height:none}.reader .stage{margin-top:8px}#scan{margin-bottom:10px;min-height:44px}h1{font-size:min(9vw,21svh)}h1 .w{display:inline-block}h1 .w:last-child{display:block}.where{font-size:15.5px;margin-top:6px}.hero .btn{white-space:nowrap;padding:0 16px}.role{margin-top:14px;font-size:19px}.hero .btns{margin-top:14px}.sticky .stage,#orbit,#pins{height:72svh}}

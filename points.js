@@ -243,7 +243,7 @@ const Points = (() => {
     const rects = scenes.map(s => s.sec.getBoundingClientRect());
     const left = document.documentElement.scrollHeight - H - scrollY; let want = 0;
     /* a short last section may never reach the top of a tall screen, so it finishes forming when the page ends */
-    for (let i = 1; i < scenes.length; i++) want += clamp((H * 0.98 - rects[i].top) / clamp(H * 0.98 - rects[i].top + left - 30, 80, H * 0.72), 0, 1);
+    for (let i = 1; i < scenes.length; i++) { const d = H * (small ? 0.8 : 0.98) - rects[i].top; want += clamp(d / clamp(d + left - 30, 80, H * (small ? 0.4 : 0.72)), 0, 1); };
     if (cur < 0) cur = want;
     if (Math.abs(want - cur) > 1.1) cur = want - Math.sign(want - cur) * 1.1;
     cur = calm ? Math.round(want) : cur + (want - cur) * (1 - Math.exp(-dt * 8));

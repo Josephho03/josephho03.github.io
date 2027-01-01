@@ -8,10 +8,10 @@
 <head>
 <meta charset="utf-8">
 <title>Ho Feng Sheng</title>
-<meta name="claude:search" content="Personal portfolio website of Ho Feng Sheng (Joseph), a cybersecurity student at APU in Kuala Lumpur, open to work in Singapore, Johor Bahru and Kuala Lumpur. Dark terminal look in amber. Visitors scan a fingerprint, try a rebuilt deepfake scanner, do tasks from two internships, fly around a globe, match skills to evidence, read transcripts and play a piano. Also known as an online resume or CV site.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Ho Feng Sheng, cybersecurity student at APU, Kuala Lumpur. Web application security testing, AI security and full-stack projects. Open to work in Singapore, Johor Bahru and Kuala Lumpur.">
-<meta property="og:title" content="Ho Feng Sheng, cybersecurity student">
+<meta name="claude:search" content="Personal portfolio website of Ho Feng Sheng (Joseph), a cybersecurity graduate of APU in Kuala Lumpur, open to work in Singapore, Johor Bahru and Kuala Lumpur. Dark terminal look in amber. Visitors scan a fingerprint, try a rebuilt deepfake scanner, do tasks from two internships, fly around a globe, match skills to evidence, read transcripts and play a piano. Also known as an online resume or CV site.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Ho Feng Sheng, cybersecurity graduate from APU, Kuala Lumpur. Web application security testing, AI security and full-stack projects. Open to work in Singapore, Johor Bahru and Kuala Lumpur.">
+<meta property="og:title" content="Ho Feng Sheng, cybersecurity graduate">
 <meta property="og:description" content="I find the flaw, prove it, and check that the fix holds. Open to work in Singapore, Johor Bahru and Kuala Lumpur.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://josephho03.github.io/">
@@ -24,7 +24,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23080b0d'/%3E%3Cpath d='M7 9l8 7-8 7M17 24h9' fill='none' stroke='%23ffb02e' stroke-width='3.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script>
 document.documentElement.classList.add('js');
 /* if the main script never runs, show everything instead of waiting for it */
@@ -49,11 +49,15 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
     <a href="#results">Results</a>
     <a href="#contact">Contact</a>
     <a class="cv" href="assets/Ho_Feng_Sheng_Resume.pdf" target="_blank" rel="noopener" data-doc="resume">Resume</a>
+    <button class="ph-only" data-share>Share this site</button>
   </nav>
   <button id="termbtn" aria-label="Terminal" aria-haspopup="dialog" aria-controls="term"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5l5 5-5 5M10 16h7"/></svg><b>Terminal</b><span id="flagn" aria-label="flags found">0/7</span></button>
   <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
   <i id="bar"></i>
 </header>
+
+<!-- phones only: the main stops, within reach of a thumb -->
+<nav id="tabs" aria-label="Main stops"><a href="#work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM8 20h8"/></svg>Projects</a><a href="#experience"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg>Experience</a><a href="#lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10"/></svg>Try my job</a><a href="#skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Skills</a><a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Contact</a></nav>
 
 <main>
 <!-- hero -->
@@ -61,8 +65,8 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
   <div class="herotext">
     <h1 id="name" aria-label="Ho Feng Sheng"><span class="w">Ho</span> <span class="w">Feng</span> <span class="w">Sheng</span></h1>
     <p class="role">I find the flaw, prove it, and check that the fix holds.</p>
-    <p class="where">Cybersecurity student at Asia Pacific University (APU), Kuala Lumpur. You can call me Joseph.</p>
-    <p class="btns"><a class="btn solid" href="#work">See what I built</a><button class="btn" data-quick>Read the 30-second version</button></p>
+    <p class="where">Cybersecurity graduate from <span class="lg">Asia Pacific University (</span>APU<span class="lg">)</span>, Kuala Lumpur.<span class="lg"> You can call me Joseph.</span></p>
+    <p class="btns"><a class="btn solid" href="#work">See what I built</a><button class="btn" data-quick><span class="lg">Read the&nbsp;</span>30-second version</button></p>
   </div>
   <div class="reader">
     <div class="stage" id="stage0" role="img" aria-label="A fingerprint made of thousands of glowing points"></div>
@@ -144,7 +148,7 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
         <div class="dtbody" id="dt-scan">
           <div class="dttop"><p class="dth">Detect Deepfakes Now</p><div class="dtmode" id="dtmode" role="group" aria-label="Model"><button data-m="image" aria-pressed="false">Image Model</button><button data-m="video" aria-pressed="true">Video Model</button></div></div>
           <div class="dtmain">
-            <div class="drop" id="drop"><canvas id="head" aria-hidden="true"></canvas><div class="dropmsg" id="dropmsg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5l5-5 5 5M4 16v4h16v-4"/></svg><b>Drag a sample file here</b><span>or press one below</span></div><p id="frameinfo"></p></div>
+            <div class="drop" id="drop"><canvas id="head" aria-hidden="true"></canvas><div class="dropmsg" id="dropmsg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5l5-5 5 5M4 16v4h16v-4"/></svg><b class="lg">Drag a sample file here</b><span class="lg">or press one below</span><b class="ph-only">Pick a sample file below</b></div><p id="frameinfo"></p></div>
             <div class="dres" id="dres" aria-live="polite"></div>
           </div>
           <div class="bars" id="barbox" hidden><div id="bars" aria-hidden="true"></div><input type="range" id="frame" min="0" max="31" value="0" aria-label="Video frame"></div>
@@ -183,6 +187,7 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
   <div class="wrap">
     <h2>Where I've worked</h2>
     <div class="exp">
+      <div id="jobbar" role="group" aria-label="Choose a job"></div>
       <ol id="jobs">
         <li data-at="103.74,1.49" data-place="Johor Bahru"><div class="jc">
           <p class="when">January to May 2025, Johor Bahru</p>
@@ -346,6 +351,7 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
         <li><a href="https://www.instagram.com/joseph_ho1501/" target="_blank" rel="noopener">Instagram</a></li>
         <li><a href="https://www.youtube.com/@josephho0115" target="_blank" rel="noopener">YouTube</a></li>
         <li><button id="phone">Show phone number</button></li>
+        <li class="ph-only"><button data-share>Share this site</button></li>
       </ul>
     </div>
     <a class="qr" href="https://www.linkedin.com/in/ho-feng-sheng/" target="_blank" rel="noopener"><span class="stage" id="stage4" role="img" aria-label="QR code for my LinkedIn profile, made of glowing points"></span><span>Scan with your phone to open my LinkedIn</span></a>
@@ -361,7 +367,7 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
   <div class="tchips" id="tchips"></div>
 </div>
 <dialog id="docs" aria-label="Documents">
-  <div class="dbar"><div class="seg" id="dtabs" role="group" aria-label="Choose a document"></div><a id="dpdf" href="assets/Transcript_Degree.pdf" target="_blank" rel="noopener">Open as PDF</a><button id="dclose">Close</button></div>
+  <div class="dbar"><div class="seg" id="dtabs" role="group" aria-label="Choose a document"></div><p id="dhint"></p><a id="dpdf" href="assets/Transcript_Degree.pdf" target="_blank" rel="noopener">Open as PDF</a><button id="dclose">Close</button></div>
   <div id="dpages" tabindex="0"></div>
 </dialog>
 <dialog id="quick" aria-labelledby="quickh">
@@ -377,8 +383,8 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
   <p class="btns"><a class="btn solid" href="mailto:josephho1437@gmail.com">Email me</a><button class="btn" id="copybrief">Copy this summary</button><button class="btn" data-doc="resume">Open my resume</button></p>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="shapes.js"></script>
-<script src="points.js"></script>
-<script src="main.js"></script>
+<script src="shapes.js?v=2"></script>
+<script src="points.js?v=2"></script>
+<script src="main.js?v=2"></script>
 </body>
 </html>
