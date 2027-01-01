@@ -24,7 +24,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23080b0d'/%3E%3Cpath d='M7 9l8 7-8 7M17 24h9' fill='none' stroke='%23ffb02e' stroke-width='3.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script>
 document.documentElement.classList.add('js');
 /* if the main script never runs, show everything instead of waiting for it */
@@ -338,23 +338,35 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
 </section>
 
 <!-- contact -->
-<section id="contact" data-shape="qr">
-  <div class="wrap two">
-    <div>
+<section id="contact" data-shape="plane">
+  <div class="wrap hire">
+    <div class="pitch">
       <h2>Hiring? I can start right away.</h2>
-      <div class="locs"><p>Open to work in</p><ul><li class="first"><b>Singapore</b> first choice</li><li><b>Johor Bahru</b></li><li><b>Kuala Lumpur</b></li></ul></div>
-      <p class="mail"><a href="mailto:josephho1437@gmail.com">josephho1437@gmail.com</a></p>
-      <p class="btns"><button class="btn solid" id="copymail">Copy email</button><a class="btn" href="assets/Ho_Feng_Sheng_Resume.pdf" target="_blank" rel="noopener" data-doc="resume">Open my resume</a></p>
-      <ul class="ways">
-        <li><a href="https://www.linkedin.com/in/ho-feng-sheng/" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://github.com/Josephho03" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://www.instagram.com/joseph_ho1501/" target="_blank" rel="noopener">Instagram</a></li>
-        <li><a href="https://www.youtube.com/@josephho0115" target="_blank" rel="noopener">YouTube</a></li>
-        <li><button id="phone">Show phone number</button></li>
-        <li class="ph-only"><button data-share>Share this site</button></li>
-      </ul>
+      <p class="sub">Open to work in <b>Singapore</b> first, then Johor Bahru and Kuala Lumpur.</p>
     </div>
-    <a class="qr" href="https://www.linkedin.com/in/ho-feng-sheng/" target="_blank" rel="noopener"><span class="stage" id="stage4" role="img" aria-label="QR code for my LinkedIn profile, made of glowing points"></span><span>Scan with your phone to open my LinkedIn</span></a>
+    <div class="stage" id="stage4" aria-hidden="true"></div>
+    <div class="draft">
+      <div class="ask">
+        <h3 id="lrole">The role</h3>
+        <div class="seg two2" id="drole" role="group" aria-labelledby="lrole"></div>
+        <h3 id="lplace">The place</h3>
+        <div class="seg three3" id="dplace" role="group" aria-labelledby="lplace"></div>
+      </div>
+      <dl class="letter">
+        <div><dt>To</dt><dd>josephho1437@gmail.com</dd><button id="copymail" aria-label="Copy email address">Copy</button></div>
+        <div><dt>Subject</dt><dd id="dsub">Security testing role in Singapore</dd></div>
+      </dl>
+      <p class="words" id="dmsg" aria-live="polite">Hi Joseph, we have a security testing role in Singapore. Are you free for a call this week?</p>
+      <a class="btn solid" id="dsend" href="mailto:josephho1437@gmail.com">Email Joseph</a>
+    </div>
+    <ul class="ways">
+      <li><a href="assets/Ho_Feng_Sheng_Resume.pdf" target="_blank" rel="noopener" data-doc="resume">Resume</a></li>
+      <li><a href="https://www.linkedin.com/in/ho-feng-sheng/" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/Josephho03" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://www.instagram.com/joseph_ho1501/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.youtube.com/@josephho0115" target="_blank" rel="noopener">YouTube</a></li>
+      <li><button id="phone" aria-label="Show phone number">Phone number</button></li>
+    </ul>
   </div>
   <footer class="wrap"><p>Ho Feng Sheng, Kuala Lumpur, Malaysia</p><p><a href="#top">Back to top</a></p></footer>
 </section>
@@ -383,8 +395,8 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
   <p class="btns"><a class="btn solid" href="mailto:josephho1437@gmail.com">Email me</a><button class="btn" id="copybrief">Copy this summary</button><button class="btn" data-doc="resume">Open my resume</button></p>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="shapes.js?v=3"></script>
-<script src="points.js?v=3"></script>
-<script src="main.js?v=3"></script>
+<script src="shapes.js?v=4"></script>
+<script src="points.js?v=4"></script>
+<script src="main.js?v=4"></script>
 </body>
 </html>

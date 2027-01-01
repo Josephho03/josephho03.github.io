@@ -720,12 +720,28 @@ addEventListener('keydown', e => {
 });
 console.log('%cYou opened the console. Good instinct.%c\nThere is a flag in the page source. Press / for a terminal to submit it.', 'color:#ffb02e;font-size:16px;font-weight:700', '');
 
-/* phones: the code opens this site, so a friend can scan it from your screen */
-if (QR === QR_SITE) { const q = $('.qr'); q.href = SITE; q.removeAttribute('target'); q.lastElementChild.textContent = 'Let a friend scan this to open the site on their phone'; $('#stage4').setAttribute('aria-label', 'QR code for this site, made of glowing points'); q.onclick = e => { e.preventDefault(); share(); }; }
 /* phones: the chosen task slides to the middle of its row */
 $$('.pick').forEach(p => new MutationObserver(() => { const b = $('[aria-pressed=true]', p); if (b && phone.matches) p.scrollTo({ left: b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); }).observe(p, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] }));
 
-/* without WebGL the QR code is drawn as a plain picture */
-if (!Points.ok) $('#stage4').innerHTML = `<svg viewBox="-4 -4 ${QR.n + 8} ${QR.n + 8}" shape-rendering="crispEdges"><path fill="#ffe3b4" d="M-4-4h${QR.n + 8}v${QR.n + 8}h-${QR.n + 8}z"/><path fill="#080b0d" d="${[...QR.d].map((b, i) => b === '1' ? `M${i % QR.n} ${i / QR.n | 0}h1v1h-1z` : '').join('')}"/></svg>`;
+/* ---------- hiring: pick a role and a place, and the first email is written ---------- */
+{
+  const roles = [['Security testing', 'a security testing role'], ['Application security', 'an application security role'], ['Security operations', 'a security operations role'], ['Something else', 'a role']], spots = ['Singapore', 'Johor Bahru', 'Kuala Lumpur'];
+  const send = $('#dsend'), stage = $('#stage4'), to = send.getAttribute('href'); let ro = 0, pl = 0;
+  const write = () => {
+    const [name, what] = roles[ro], place = spots[pl], other = ro === 3, subject = `${other ? 'A' : name} role in ${place}`, ask = 'Are you free for a call this week?';
+    $('#dsub').textContent = subject; $('#dmsg').replaceChildren('Hi Joseph, we have ', el('mark', { textContent: what }), ' in ', el('mark', { textContent: place }), `. ${ask}`);
+    send.href = `${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Hi Joseph,\n\nWe have ${what} in ${place}. ${ask}\n\n`)}`;
+    [...$('#drole').children].forEach((b, i) => b.setAttribute('aria-pressed', i === ro)); [...$('#dplace').children].forEach((b, i) => b.setAttribute('aria-pressed', i === pl));
+  };
+  const row = (id, names, set) => $(id).append(...names.map((t, i) => { const b = el('button', { textContent: t }); b.onclick = () => { set(i); write(); }; return b; }));
+  row('#drole', roles.map(x => x[0]), i => { ro = i; }); row('#dplace', spots, i => { pl = i; }); write();
+  /* the plane takes off with the message, then comes back round from the other side */
+  let flying = false;
+  send.addEventListener('click', async () => {
+    if (calm || flying) return; flying = true; const go = (x, y, ms, ease) => stage.animate([{ translate: getComputedStyle(stage).translate }, { translate: `${x}px ${y}px` }], { duration: ms, easing: ease, fill: 'forwards' }).finished;
+    await go(innerWidth, -innerHeight * 0.45, 1000, 'cubic-bezier(.5,0,.9,.5)'); await go(-innerWidth * 1.3, 40, 1, 'linear'); await go(0, 0, 1500, 'cubic-bezier(.1,.7,.2,1)');
+    stage.getAnimations().filter(a => !(a instanceof CSSAnimation)).forEach(a => a.cancel()); flying = false;
+  });
+}
 fit(); onScroll(); window.siteReady = true;
 }

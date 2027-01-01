@@ -1,4 +1,4 @@
-/* One set of points, five shapes: fingerprint, portrait, globe, piano strings, QR code.
+/* One set of points, five shapes: fingerprint, portrait, globe, piano strings, paper plane.
    Each section with data-shape owns a .stage box; the points move to whichever box is on screen.
    The hero holds two shapes: the fingerprint, and the portrait that a scan reveals. */
 const Points = (() => {
@@ -92,13 +92,13 @@ const Points = (() => {
     return [-1.02 + rnd() * (2.04 - s * 0.05), 0.86 - s * 0.084, s, 1 - s * 0.02];
   });
 
-  /* the light squares of the QR code, quiet border included, so phones can read it off the dark page */
-  const qrm = QR.n + 8, light = [];
-  for (let y = 0; y < qrm; y++) for (let x = 0; x < qrm; x++) { const a = x - 4, b = y - 4; if (a < 0 || b < 0 || a >= QR.n || b >= QR.n || QR.d[b * QR.n + a] === '0') light.push([x, y]); }
-  const qg = Math.max(2, Math.floor(Math.sqrt(N / light.length)));
-  const qr = Array.from({ length: N }, (_, i) => {
-    const k = i < light.length * qg * qg ? i : rnd() * light.length * qg * qg | 0, [x, y] = light[k / (qg * qg) | 0], j = k % (qg * qg);
-    return [((x + (j % qg + 0.5) / qg) / qrm) * 2 - 1, 1 - ((y + ((j / qg | 0) + 0.5) / qg) / qrm) * 2, 0, 1];
+  /* a paper plane: two wings, the fold between them, and a looping trail whose lights run towards it */
+  const nose = [2.3, 0.86], tri = (a, b, c) => { let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; } return [0, 1].map(i => a[i] + (b[i] - a[i]) * u + (c[i] - a[i]) * v); };
+  const faces = [[[0.5, 0.18], [1.16, -0.1], 1, 0.46], [[1.34, -0.2], [1.74, -0.82], 0.94, 0.34], [[1.16, -0.1], [1.2, -0.74], -1, 0.12], [[1.2, -0.74], [1.43, -0.34], -0.8, 0.08]];
+  const plane = Array.from({ length: N }, (_, i) => {
+    if (i % 9 === 0) { const u = Math.floor(rnd() * 46) / 46, w = Math.PI * 2 * Math.min(1, Math.max(0, (u - 0.3) / 0.42)), q = rnd() * 6.28, d = Math.sqrt(rnd()) * 0.017; return [-2.34 + 3.1 * u + 0.4 * Math.sin(w) + Math.cos(q) * d, -0.72 + 0.62 * u * u + 0.36 * (1 - Math.cos(w)) + Math.sin(q) * d, 0, 2 + 0.95 * u]; }
+    let k = rnd(), f = faces[3]; for (const g of faces) { if (k < g[3]) { f = g; break; } k -= g[3]; }
+    return [...tri(nose, f[0], f[1]), 0, f[2]];
   });
 
   /* keep high points high, so the shapes flow into each other instead of exploding */
@@ -112,7 +112,7 @@ const Points = (() => {
     print: { id: 1, buf: pack(print), hw: 0.74, dot: 0.0098 * Math.sqrt(36000 / N) },
     globe: { id: 2, buf: pack(globe), hw: 1.1, hh: 1.1, dot: 0.0125 * Math.sqrt(36000 / N) },
     strings: { id: 3, buf: pack(strings), full: true, px: small ? 2 : 2.6 },
-    qr: { id: 4, buf: pack(qr), hw: 1, hh: 1, dot: 2 / qrm / qg * 1.5 },
+    plane: { id: 4, buf: pack(plane), hw: 2.4, hh: 1, dot: 0.0155 * Math.sqrt(14000 / N) },
   };
   const rb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, rb);
   const M = Math.max(N, 24000); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: M * 2 }, rnd), gl.STATIC_DRAW);
@@ -199,7 +199,7 @@ const Points = (() => {
   /* dark tone, light tone, accent */
   const paint = (...c) => Float32Array.from(c.flatMap(hex));
   shapes.print.c = paint('#4a3512', '#ffb02e', '#ffffff'); shapes.portrait.c = paint('#2d210f', '#ffd08a', '#ffffff');
-  shapes.globe.c = paint('#22423f', '#56c4b0', '#ffb02e'); shapes.strings.c = paint('#4a3512', '#ffc56a', '#ffffff'); shapes.qr.c = paint('#4a3512', '#ffe3b4', '#ffffff'); const closer = paint('#2c6f63', '#8ff5df', '#ffb02e');
+  shapes.globe.c = paint('#22423f', '#56c4b0', '#ffb02e'); shapes.strings.c = paint('#4a3512', '#ffc56a', '#ffffff'); shapes.plane.c = paint('#8a5a16', '#ffb02e', '#58e6c0'); const closer = paint('#2c6f63', '#8ff5df', '#ffb02e');
   const scenes = [...document.querySelectorAll('[data-shape]')].map(sec => ({ sec, stage: sec.querySelector('.stage'), shape: shapes[sec.dataset.shape] }));
 
   let W = 0, H = 0, dpr = 1;
