@@ -132,30 +132,31 @@ setTimeout(() => window.siteReady || document.documentElement.classList.remove('
   <div class="wrap pgrid">
     <div class="ptext">
       <h3>Detectify</h3>
-      <p class="what">Upload a photo or video and find out whether it looks like a deepfake.</p>
-      <p>My final year project. I trained the two models behind it, then built the product around them: accounts, scan history, an admin dashboard, and news and quizzes that teach people how deepfake scams work.</p>
+      <p class="what">Check a photo or video for signs of a deepfake, without uploading it.</p>
+      <p>My final year project, now rebuilt. Two detectors look at every face: one trained for this project on blended and AI-made faces, and one from open research that knows face swaps. Scan history, an admin dashboard, and news and quizzes about deepfake scams complete it.</p>
       <ul class="nums">
-        <li><b>Photo model</b> looks for edited texture, lighting and pixels</li>
-        <li><b>Video model</b> checks that the face stays consistent from frame to frame</li>
+        <li><b>Private</b> your file never leaves your device</li>
+        <li><b>Explained</b> see where it looked and why</li>
+        <li><b>Honest</b> it also lists the fakes it misses</li>
       </ul>
-      <p class="fine">AI fakes have improved quickly since I built it, so treat it as a second opinion, not proof.</p>
-      <p class="tags">PyTorch, OpenCV, FastAPI, Next.js, React, TypeScript, Supabase</p>
+      <p class="fine">AI fakes keep getting harder to catch, so treat it as a second opinion, not proof.</p>
+      <p class="tags">PyTorch, ONNX Runtime, Next.js, React, TypeScript, Supabase</p>
       <p class="btns"><a class="btn solid" href="https://detectify-psi.vercel.app/" target="_blank" rel="noopener">Open the site</a><a class="btn" href="https://github.com/Josephho03/Detectify" target="_blank" rel="noopener">Read the code</a></p>
     </div>
     <div class="pshow">
       <div class="dtx" id="dtx">
         <div class="dtbar"><span class="dtlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Detectify</span><div class="dttabs" id="dttabs" role="group" aria-label="Detectify screens"><button data-t="scan" aria-pressed="true">Detect now</button><button data-t="quiz" aria-pressed="false">Quiz</button><button data-t="front" aria-pressed="false">Front page</button></div></div>
         <div class="dtbody" id="dt-scan">
-          <div class="dttop"><p class="dth">Detect Deepfakes Now</p><div class="dtmode" id="dtmode" role="group" aria-label="Model"><button data-m="image" aria-pressed="false">Image Model</button><button data-m="video" aria-pressed="true">Video Model</button></div></div>
+          <div class="dttop"><p class="dth">Check a photo or video</p><p class="dpriv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Scans stay on your device</p></div>
+          <div class="tray" id="tray" role="group" aria-label="Sample files"></div>
           <div class="dtmain">
-            <div class="drop" id="drop"><canvas id="head" aria-hidden="true"></canvas><div class="dropmsg" id="dropmsg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5l5-5 5 5M4 16v4h16v-4"/></svg><b class="lg">Drag a sample file here</b><span class="lg">or press one below</span><b class="ph-only">Pick a sample file below</b></div><p id="frameinfo"></p></div>
+            <div class="drop" id="drop"><canvas id="head" aria-hidden="true"></canvas><div class="dropmsg" id="dropmsg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5l5-5 5 5M4 16v4h16v-4"/></svg><b class="lg">Drag a sample file here</b><span class="lg">or press one above</span><b class="ph-only">Pick a sample file above</b></div><p id="frameinfo"></p></div>
             <div class="dres" id="dres" aria-live="polite"></div>
           </div>
           <div class="bars" id="barbox" hidden><div id="bars" aria-hidden="true"></div><input type="range" id="frame" min="0" max="31" value="0" aria-label="Video frame"></div>
-          <div class="tray" id="tray" role="group" aria-label="Sample files"></div>
         </div>
         <div class="dtbody" id="dt-quiz" hidden></div>
-        <div class="dtbody dtfront" id="dt-front" hidden><img src="assets/detectify-front.webp" width="1440" height="690" loading="lazy" alt="Detectify front page: Protect Your Digital Identity from Deepfake Threats"></div>
+        <div class="dtbody dtfront" id="dt-front" hidden><img src="assets/detectify-front.webp" width="1440" height="800" loading="lazy" alt="Detectify front page: Protect Your Digital Identity from Deepfake Threats"></div>
       </div>
     </div>
   </div>

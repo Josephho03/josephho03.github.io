@@ -220,15 +220,15 @@ if (!calm && hover) $$('.tilt').forEach(s => {
 /* ---------- detectify: my own scan page, with sample files ---------- */
 {
   const noise = i => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); }, F = 32;
-  const why = {
-    fakeV: ['Temporal inconsistencies detected across frames', 'Unnatural facial texture and blending artifacts', 'Inconsistent lighting and shadows over time'], realV: ['Consistent facial features and motion across frames', 'No significant pixel-level anomalies detected'],
-    fakeI: ['Unusual skin texture and edge blending detected in facial regions.', 'Pixel-level artifacts suggest synthetic generation or heavy manipulation.'], realI: ['No strong signs of deepfake-style manipulation.'], filt: ['Strong visual distortion or filter-like effects were detected on the face.', 'Pixel-level structure suggests overlays or visual effects.'],
-  };
-  const samples = {
-    video: [{ f: 'boss_needs_cash.mp4', v: 'bad', t: 'Deepfake Detected', m: 'Video likely manipulated (deepfake).', d: [0.8, 0.75, 0.85], y: why.fakeV, at: [0, -0.46] }, { f: 'team_update.mp4', v: 'good', t: 'No Deepfake Detected', m: 'Video appears authentic.', d: [0.2, 0.25, 0.15], y: why.realV }],
-    image: [{ f: 'new_profile.png', v: 'bad', t: 'Deepfake Detected', m: 'Strong indicators of facial manipulation were detected.', d: [0.86, 0.5, 0.8], y: why.fakeI, at: [0, 0.1] }, { f: 'party_filter.jpg', v: 'mid', t: 'Filtered / Visually Manipulated', m: 'Strong signs of filters, but not classic face swapping.', d: [0.72, 0.55, 0.78], y: why.filt, ears: true }, { f: 'id_photo.jpg', v: 'good', t: 'Authentic Media', m: 'No strong signs of deepfake-style facial manipulation detected.', d: [0.18, 0.22, 0.16], y: why.realI }],
-  };
-  const stages = { video: ['Finding the face in every frame', 'Reading each frame', 'Comparing the frames over time'], image: ['Reading the photo', 'Measuring texture and light', 'Checking the pixels'] };
+  const normal = 'Both detectors scored in the normal range for real faces.', above = (far, who) => `${who}: ${far ? 'far above' : 'above'} the normal range for real faces.`, B = 'Blend and AI-face detector', W = 'Face-swap detector';
+  const samples = [
+    { f: 'boss_needs_cash.mp4', k: 'video', v: 'bad', t: 'Likely manipulated', m: 'Only a few real faces ever score this high.', s: 94, d: [0.9, 0.94], y: [above(1, W), above(1, B), 'The strongest evidence is around the mouth.'], at: [0, -0.46] },
+    { f: 'team_update.mp4', k: 'video', v: 'good', t: 'No manipulation found', m: 'That lowers the risk, but it is not proof.', s: 14, d: [0.13, 0.14], y: [normal] },
+    { f: 'new_profile.png', k: 'image', v: 'bad', t: 'Labelled as AI-generated', m: 'The file carries a label left by an AI image generator.', s: 97, d: [0.95, 0.09], y: ['The file contains image-generation data.', above(1, B), 'The traces look most like a fully AI-made face.'], at: [0, 0.1] },
+    { f: 'forwarded_selfie.jpg', k: 'image', v: 'mid', t: 'Suspicious', m: 'Above normal, but too low for a firm call. Check it another way.', s: 63, d: [0.63, 0.3], y: [above(0, B), 'The strongest evidence is around the chin.'], at: [0, -0.72], weak: 0.35 },
+    { f: 'id_photo.jpg', k: 'image', v: 'good', t: 'No manipulation found', m: 'That lowers the risk, but it is not proof.', s: 11, d: [0.11, 0.08], y: [normal] },
+  ];
+  const stages = ['Finding every face', 'Asking both detectors', 'Comparing with real faces'];
   let mode = 'video', file = null, state = 'idle', run = 0, f = 0, prog = 0, dragged = -99, vis = false;
   const cv = $('#head'), c = cv.getContext('2d'), drop = $('#drop'), msg = $('#dropmsg'), info = $('#frameinfo'), res = $('#dres'), range = $('#frame');
   const surf = (u, v) => {
@@ -241,41 +241,43 @@ if (!calm && hover) $$('.tilt').forEach(s => {
   for (let j = -9; j <= 9; j++) lines.push({ p: Array.from({ length: 41 }, (_, k) => [k / 20 - 1, j / 10]), w: 0.34 });
   [-1, 1].forEach(s => lines.push({ p: ring2(s * 0.3, 0.1, 0.13, 0.045), w: 1 }, { p: ring2(s * 0.3, 0.1, 0.035, 0.04, 12), w: 1 }, { p: Array.from({ length: 12 }, (_, k) => [s * (0.15 + k * 0.03), 0.23 + 0.045 * Math.sin(k / 11 * 3.1)]), w: 1 }));
   lines.push({ p: ring2(0, -0.46, 0.2, 0.06), w: 1 }, { p: Array.from({ length: 14 }, (_, k) => [-0.19 + k * 0.0292, -0.46 + 0.012 * Math.sin(k * 0.9)]), w: 1 }, { p: [[-0.1, -0.12], [-0.08, -0.18], [-0.03, -0.17], [0, -0.2], [0.03, -0.17], [0.08, -0.18], [0.1, -0.12]], w: 1 }, { p: [[0.05, 0.14], [0.045, 0.02], [0.06, -0.1]], w: 0.6 });
-  const edited = i => !!file?.at && (mode === 'image' || (i >= 17 && i <= 24)), known = () => state === 'done';
+  const edited = i => !!file?.at && (mode === 'image' || (i >= 7 && i <= 26)), known = () => state === 'done';
   const draw = (t = 0) => {
     const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!W) return; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); if (!file) return;
+    const hot = file.v === 'mid' ? '234,179,8' : '255,86,71';
     const fr = Math.round(f) % F, yaw = mode === 'video' ? Math.sin(f / F * 6.2832) * 0.55 : -0.22, cy = Math.cos(yaw), sy = Math.sin(yaw), R = Math.min(H * 0.4, W * 0.46), b = edited(fr), [eu, ev] = file.at || [0, 0], wide = mode === 'image' ? 0.62 : 0.34;
-    const at = ([u, v]) => { let [x, y, z] = surf(u, v); const near = b ? Math.exp(-(((u - eu) / wide) ** 2 + ((v - ev) / 0.2) ** 2)) : 0; if (near > 0.02) { const q = Math.floor(v * 14) + fr * 7; x += (noise(q) - 0.5) * 0.22 * near; y += (noise(q + 9) - 0.5) * 0.06 * near; } return [W / 2 + (x * cy + z * sy) * R, H / 2 - y * R, -x * sy + z * cy, near]; };
+    const at = ([u, v]) => { let [x, y, z] = surf(u, v); const near = b ? Math.exp(-(((u - eu) / wide) ** 2 + ((v - ev) / 0.2) ** 2)) : 0; if (near > 0.02) { const q = Math.floor(v * 14) + fr * 7; x += (noise(q) - 0.5) * 0.22 * near * (file.weak || 1); y += (noise(q + 9) - 0.5) * 0.06 * near; } return [W / 2 + (x * cy + z * sy) * R, H / 2 - y * R, -x * sy + z * cy, near]; };
+    if (known() && b) { const m = at(file.at), r = R * (mode === 'image' ? 0.85 : 0.6), g = c.createRadialGradient(m[0], m[1], 0, m[0], m[1], r); g.addColorStop(0, `rgba(${hot},.5)`); g.addColorStop(0.5, `rgba(${hot},.2)`); g.addColorStop(1, `rgba(${hot},0)`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     for (const l of lines) for (let i = 1; i < l.p.length; i++) {
       const a = at(l.p[i - 1]), e = at(l.p[i]), z = (a[2] + e[2]) / 2; if (z < -0.12) continue; const n = known() ? Math.max(a[3], e[3]) : 0;
-      c.strokeStyle = n > 0.3 ? `rgba(255,86,71,${0.45 + 0.5 * l.w})` : `rgba(255,190,150,${l.w * clamp(z + 0.45, 0.1, 1)})`; c.lineWidth = l.w > 0.5 ? 1.8 : 1; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke();
+      c.strokeStyle = n > 0.3 ? `rgba(${hot},${0.45 + 0.5 * l.w})` : `rgba(255,190,150,${l.w * clamp(z + 0.45, 0.1, 1)})`; c.lineWidth = l.w > 0.5 ? 1.8 : 1; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke();
     }
-    if (file.ears) { c.strokeStyle = known() ? '#facc15' : '#ffbe96'; c.lineWidth = 2; [-1, 1].forEach(s => { const a = at([s * 0.62, 0.72]), e = at([s * 0.2, 0.9]), m = [(a[0] + e[0]) / 2 + s * R * 0.12, Math.min(a[1], e[1]) - R * 0.34]; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(m[0], m[1]); c.lineTo(e[0], e[1]); c.stroke(); }); }
-    if (known() && b) { const m = at(file.at), s = R * (mode === 'image' ? 0.62 : 0.36); c.strokeStyle = '#ff5647'; c.lineWidth = 2; c.strokeRect(m[0] - s, m[1] - s * 0.55, s * 2, s * 1.1); }
     if (state === 'busy') { const y = H * (0.5 - 0.46 * Math.cos(prog * 15)); const g = c.createLinearGradient(0, y - 34, 0, y); g.addColorStop(0, '#f9731600'); g.addColorStop(1, '#f9731655'); c.fillStyle = g; c.fillRect(0, y - 34, W, 34); c.fillStyle = '#f97316'; c.fillRect(0, y, W, 2); }
   };
   const bars = Array.from({ length: F }, () => el('i')); $('#bars').append(...bars);
   const setF = (v, hand) => {
     f = v; const i = Math.round(f) % F; range.value = i; bars.forEach((x, k) => x.classList.toggle('now', k === i));
-    if (known()) { info.textContent = mode === 'image' ? '' : edited(i) ? `Frame ${i + 1}: the mouth does not match` : `Frame ${i + 1}: nothing unusual`; info.classList.toggle('bad', edited(i)); range.setAttribute('aria-valuetext', info.textContent); }
+    if (known()) { info.textContent = mode === 'image' ? (edited(i) ? 'Warm area: strongest evidence' : '') : edited(i) ? `Frame ${i + 1}: mouth does not match` : `Frame ${i + 1}: nothing unusual`; info.classList.toggle('bad', edited(i) && mode === 'video'); range.setAttribute('aria-valuetext', info.textContent); }
     if (hand) dragged = performance.now(); draw();
   };
   range.oninput = () => setF(+range.value, true);
   const icon = { bad: 'M8 8l8 8M16 8l-8 8', good: 'M7.5 12.5l3 3 6-7', mid: 'M12 7v6M12 16.5v.5' };
-  const tray = () => $('#tray').replaceChildren(...samples[mode].map(s => { const b = el('button', { textContent: s.f }); b.setAttribute('aria-pressed', file === s); grabbable(b, s); return b; }));
-  const reset = () => { run++; file = null; state = 'idle'; f = 0; msg.hidden = false; drop.className = 'drop'; info.textContent = ''; info.classList.remove('bad'); $('#barbox').hidden = true; res.replaceChildren(el('p', { className: 'dhint', textContent: mode === 'video' ? 'One of these two clips is fake. Scan both, then drag along the frames to see where it slips.' : 'One photo is fake, one only has a filter, and one is real. Detectify tells them apart.' })); tray(); draw(); };
+  const tray = () => $('#tray').replaceChildren(...samples.map(s => { const b = el('button', { textContent: s.f }); b.setAttribute('aria-pressed', file === s); grabbable(b, s); return b; }));
+  const reset = () => { run++; file = null; state = 'idle'; f = 0; msg.hidden = false; drop.className = 'drop'; info.textContent = ''; info.classList.remove('bad'); $('#barbox').hidden = true; res.replaceChildren(el('p', { className: 'dhint', textContent: 'Some of these files are fake. Scan them, then drag along the video timeline to see where it slips.' })); tray(); draw(); };
   const scan = async s => {
-    const me = ++run; file = s; state = 'busy'; f = 0; prog = 0; msg.hidden = true; drop.className = 'drop busy'; info.classList.remove('bad'); $('#barbox').hidden = true; tray();
-    const bar = el('i'), line = el('p', { className: 'dstep' }); res.replaceChildren(el('p', { className: 'dt1', textContent: `Analyzing ${mode}...` }), el('div', { className: 'dbarline' }, bar), line);
+    const me = ++run; file = s; mode = s.k; state = 'busy'; f = 0; prog = 0; msg.hidden = true; drop.className = 'drop busy'; info.classList.remove('bad'); $('#barbox').hidden = true; tray();
+    const bar = el('i'), line = el('p', { className: 'dstep' }); res.replaceChildren(el('p', { className: 'dt1', textContent: `Scanning ${s.f}` }), el('div', { className: 'dbarline' }, bar), line);
     const t0 = performance.now(), T = calm ? 300 : 2600;
-    while (prog < 1) { prog = Math.min(1, (performance.now() - t0) / T); bar.style.width = prog * 100 + '%'; line.textContent = stages[mode][Math.min(2, prog * 3 | 0)]; if (mode === 'video') f = (prog * 20) % F; draw(); await new Promise(r => setTimeout(r, 30)); if (me !== run) return; }
+    while (prog < 1) { prog = Math.min(1, (performance.now() - t0) / T); bar.style.width = prog * 100 + '%'; line.textContent = stages[Math.min(2, prog * 3 | 0)]; if (mode === 'video') f = (prog * 20) % F; draw(); await new Promise(r => setTimeout(r, 30)); if (me !== run) return; }
     state = 'done'; drop.className = 'drop ' + s.v; $('#barbox').hidden = mode === 'image';
     bars.forEach((b, i) => { b.style.height = 12 + (edited(i) ? 62 + 22 * noise(i + 3) : 8 + 17 * noise(i)) + '%'; b.className = edited(i) ? 'bad' : ''; });
-    const again = el('button', { className: 'dagain', textContent: `Analyze Another ${mode === 'video' ? 'Video' : 'Image'}` }); again.onclick = reset;
+    const again = el('button', { className: 'dagain', textContent: 'Scan another' }); again.onclick = reset;
+    const own = el('a', { className: 'dagain', textContent: 'Scan your own photo', href: 'https://detectify-psi.vercel.app/detect', target: '_blank', rel: 'noopener' });
     const head = el('div', { className: 'dverd ' + s.v }); head.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="${icon[s.v]}"/></svg>`; head.append(el('p', {}, el('b', { textContent: s.t }), s.m));
-    const meters = el('div', { className: 'dmet' }, ...['Facial Texture Analysis', 'Lighting & Shadow Check', 'Pixel-Level Artifacts'].map((n, i) => { const b = el('i'); b.style.width = s.d[i] * 100 + '%'; return el('p', {}, n, el('span', {}, b)); }));
-    res.replaceChildren(head, meters, el('p', { className: 'dwhy', textContent: 'Why this result?' }), el('ul', {}, ...s.y.map(x => el('li', { textContent: x }))), again);
+    const mark = el('i'), scale = el('div', { className: 'dscale' }, el('p', {}, mark), el('span', { textContent: 'Normal' }), el('span', { textContent: 'Suspicious' }), el('span', { textContent: 'Likely fake' })); mark.style.left = s.s + '%';
+    const meters = el('div', { className: 'dmet' }, ...[B, W].map((n, i) => { const b = el('i'); b.style.width = s.d[i] * 100 + '%'; return el('p', {}, n, el('span', {}, b)); }));
+    res.replaceChildren(head, scale, meters, el('p', { className: 'dwhy', textContent: 'Why this result' }), el('ul', {}, ...s.y.map(x => el('li', { textContent: x }))), el('p', { className: 'dacts' }, own, again));
     setF(mode === 'video' && s.at ? 20 : 0, true);
   };
   /* a file can be dragged onto the box, or just pressed */
@@ -287,7 +289,6 @@ if (!calm && hover) $$('.tilt').forEach(s => {
     const over = e => { const r = drop.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; };
     b.onpointerup = b.onpointercancel = e => { if (ghost) { ghost.remove(); ghost = null; drop.classList.remove('over'); if (e.type === 'pointerup' && over(e)) scan(s); } st = null; };
   }
-  $$('#dtmode button').forEach(b => { b.onclick = () => { mode = b.dataset.m; $$('#dtmode button').forEach(x => x.setAttribute('aria-pressed', x === b)); reset(); }; });
   $$('#dttabs button').forEach(b => { b.onclick = () => { $$('#dttabs button').forEach(x => { x.setAttribute('aria-pressed', x === b); $('#dt-' + x.dataset.t).hidden = x !== b; }); draw(); fit(); }; });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
   let was = performance.now(); const loop = t => { requestAnimationFrame(loop); const dt = Math.min(0.1, (t - was) / 1000); was = t; if (vis && !calm && known() && mode === 'video' && t - dragged > 3500) setF((f + dt * 5) % F); }; requestAnimationFrame(loop);
@@ -297,7 +298,7 @@ if (!calm && hover) $$('.tilt').forEach(s => {
   const qs = [
     ['What is a deepfake?', ['AI-generated synthetic media that appears authentic', 'A type of social media filter', 'A video editing software', 'A photography technique'], "AI can copy a person's face or voice well enough to fool people who know them."],
     ['Which technology is mainly used to create deepfakes?', ['Deep learning neural networks', 'Blockchain', 'Cloud computing', 'Virtual reality'], 'Neural networks learn a face from examples, then draw it doing something new.'],
-    ['What is a common sign of a deepfake video?', ['Unnatural blinking or facial movements', 'High video quality', 'Clear audio', 'Bright lighting'], 'Movement is hard to fake. That is why my video model compares frames over time.'],
+    ['What is a common sign of a deepfake video?', ['Unnatural blinking or facial movements', 'High video quality', 'Clear audio', 'Bright lighting'], 'Movement is hard to fake. That is why Detectify checks a video frame by frame.'],
     ['Why are deepfakes a security threat?', ['They can be used for impersonation, fraud and misinformation', 'They use too much bandwidth', 'They are too expensive to create', 'They require special equipment'], 'A call from your boss asking for cash is much harder to doubt when it looks like your boss.'],
   ];
   const Q = $('#dt-quiz'); let qi = 0, pts = 0;
@@ -608,7 +609,7 @@ const skills = {
   'Security testing': [['Web application testing', 'vx', 'Finding security flaws in websites and web platforms.'], ['OWASP Top 10', 'vx', 'The best-known list of serious web application risks.'], ['Burp Suite', 'vx', 'Catching and changing web requests in flight.'], ['Sign-in and sessions', 'vx', 'Testing passwords, one-time codes, tokens and sessions.'], ['Access control', 'vx ae', 'Making sure people can only do what their role allows.'], ['Cross-site scripting', 'vx', "Stopping other people's code from running in your page."], ['API testing', 'gr', 'Checking in Postman what an API accepts, returns and refuses.'], ['Nmap and Nessus', '', 'Mapping a network and scanning it for known weaknesses.'], ['Metasploit', '', 'Confirming that a weakness can really be exploited.']],
   'Defence': [['Incident response', 'ae', 'Detecting an attack, containing it and proving recovery.'], ['Digital forensics', 'mo ct', 'Working out what happened from what was left behind.'], ['Intrusion detection', 'mo ae', 'Telling an attack apart from a normal day.'], ['AI security', 'ae de', 'Hidden orders, deepfakes, and AI that needs checking.'], ['MITRE ATT&CK', 'ae', 'A shared map of how attackers work.'], ['Security reporting', 'vx', 'Evidence, impact and a fix that a developer can act on.']],
   'Networks': [['CCNA', 'ct', 'Routing, switching and network security basics from Cisco.'], ['Wireshark', 'ct mo', 'Reading network traffic packet by packet.'], ['Packet Tracer', 'mo', 'Designing and simulating networks.'], ['Wireless security', 'mo', 'Testing how well a Wi-Fi network is protected.'], ['Linux', 'mo', 'Kali and Ubuntu, for security work.']],
-  'Building': [['Python', 'ae de gl', 'Backends, machine learning and tooling.'], ['TypeScript', 'ae de gl', 'The interfaces of all three projects.'], ['React', 'ae de gl', 'Interfaces made from reusable parts.'], ['FastAPI', 'ae de', 'APIs in Python, including the ones that serve my models.'], ['PostgreSQL', 'ae de', 'Accounts, scans, incidents and audit logs.'], ['PyTorch', 'de', 'Training both deepfake models.'], ['Docker', 'ae', 'Packing services into separate containers.']],
+  'Building': [['Python', 'ae de gl', 'Backends, machine learning and tooling.'], ['TypeScript', 'ae de gl', 'The interfaces of all three projects.'], ['React', 'ae de gl', 'Interfaces made from reusable parts.'], ['FastAPI', 'ae de', 'APIs in Python, from security checks to serving a model.'], ['PostgreSQL', 'ae de', 'Accounts, scans, incidents and audit logs.'], ['PyTorch', 'de', 'Training models to tell real faces from blended and AI-made ones.'], ['Docker', 'ae', 'Packing services into separate containers.']],
   'AI and media': [['Claude', 'ae de gl', 'My AI partner for building, debugging and reviewing.'], ['ChatGPT', 'ae de gl mo', 'Ideas, drafts and second opinions.'], ['Gemini', 'mo', 'Research and long documents.'], ['Canva', 'mo', 'Slides, posters and quick layouts.'], ['Video editing', 'mo', 'Cutting footage down to the parts worth watching.']],
 };
 const flat = Object.values(skills).flat(), sBtn = new Map(), eBtn = new Map();
