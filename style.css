@@ -386,6 +386,8 @@ dialog[open]{animation:pop .35s var(--ease)}:root:has(dialog[open]){overflow:hid
   main>.hero{display:flex;flex-direction:column;min-height:max(520px,100svh);padding:66px var(--pad) max(18px,env(safe-area-inset-bottom));gap:0;align-items:stretch}
   .hero .reader{flex:1 1 0;height:auto;min-height:200px;max-height:460px;width:min(100%,340px);margin:0 auto auto;align-self:center;gap:8px}
   .reader .stage{margin-top:12px;min-height:0}#scan{margin-bottom:12px;min-height:46px}
+  /* after a match the portrait takes the whole frame, and the button moves to the corner */
+  .reader.met{gap:4px;padding-bottom:12px}.met .stage{margin-top:6px}.met #scan{position:absolute;right:12px;top:10px;width:58px;min-height:48px;margin:0;padding:0;border:0;font-size:14.5px;line-height:1.25;text-align:right;text-decoration:underline;text-underline-offset:.2em}
   h1{font-size:min(19.4vw,12.4svh);margin-top:16px}.role{font-size:20px;margin-top:14px}.where{font-size:15.5px;margin-top:6px;text-wrap:balance}
   .hero .btns{margin-top:16px;flex-wrap:nowrap}.hero .btn{font-size:15.5px;white-space:nowrap;padding:0 10px}
 

@@ -137,10 +137,10 @@ const startScan = () => {
 };
 const matched = () => {
   Scan.on = false; Points.scan.k = 0; Points.revealTo = Points.ok ? 1 : 0;
-  slog.textContent = 'Match: Ho Feng Sheng. Hello, I\'m Joseph.'; slog.classList.add('ok'); scanBtn.textContent = 'Hide my face'; capture('identity');
+  slog.textContent = phone.matches ? 'Match. Hello, I\'m Joseph.' : 'Match: Ho Feng Sheng. Hello, I\'m Joseph.'; slog.classList.add('ok'); slog.parentElement.classList.add('met'); scanBtn.textContent = 'Hide my face'; capture('identity');
   clearTimeout(Scan.back); Scan.back = setTimeout(hide, 9000);
 };
-const hide = () => { clearTimeout(Scan.back); Points.revealTo = 0; slog.textContent = idle; slog.classList.remove('ok'); scanBtn.textContent = 'Scan the fingerprint'; };
+const hide = () => { clearTimeout(Scan.back); Points.revealTo = 0; slog.textContent = idle; slog.classList.remove('ok'); slog.parentElement.classList.remove('met'); scanBtn.textContent = 'Scan the fingerprint'; };
 const idle = 'Identity locked'; slog.textContent = idle;
 scanBtn.onclick = () => Points.revealTo ? hide() : startScan();
 stage0.addEventListener('click', () => Points.revealTo ? hide() : startScan());
